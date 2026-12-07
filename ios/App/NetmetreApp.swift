@@ -1,16 +1,22 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 
 @main
 struct NetmetreApp: App {
     @State private var state: AppState
+    @State private var study: StudyStore
+    @Environment(\.scenePhase) private var scenePhase
     private let container: ModelContainer
 
     init() {
         let state = AppState()
-        // Denemeler cihazda saklanır. iCloud eşitlemesi sonraki sürümde.
-        container = try! ModelContainer(for: Deneme.self, configurations: ModelConfiguration(cloudKitDatabase: .none))
+        // Denemeler ve çalışma kayıtları cihazda saklanır. iCloud eşitlemesi sonraki sürümde.
+        let container = try! ModelContainer(for: Deneme.self, Calisma.self, configurations: ModelConfiguration(cloudKitDatabase: .none))
+        self.container = container
         _state = State(initialValue: state)
+        _study = State(initialValue: StudyStore(context: container.mainContext))
+        UNUserNotificationCenter.current().delegate = ReminderPresenter.shared
         #if DEBUG
         DebugSupport.seedIfRequested(state: state, container: container)
         #endif
@@ -26,9 +32,19 @@ struct NetmetreApp: App {
                 }
             }
             .environment(state)
+            .environment(study)
             .tint(Theme.ink)
             .animation(.default, value: state.isOnboarded)
             .task { await state.refreshCatalog() }
+            .task {
+                // Sayaçlar saniyede bir kontrol edilir; hangi sekmede olunursa olsun biten tur kaydedilir.
+                while !Task.isCancelled {
+                    study.examID = state.examID ?? ""
+                    study.tick()
+                    try? await Task.sleep(for: .seconds(1))
+                }
+            }
+            .onChange(of: scenePhase) { _, phase in if phase == .active { study.tick() } }
         }
         .modelContainer(container)
     }
@@ -52,24 +68,12 @@ struct MainTabView: View {
             DenemelerView()
                 .tabItem { Label("Denemeler", systemImage: "chart.bar") }
                 .tag(Tab.denemeler)
-            ComingSoonView(title: "Çalış", text: "Pomodoro, süreli soru çözme ve soru sayacı bir sonraki adımda geliyor.")
+            CalisView()
                 .tabItem { Label("Çalış", systemImage: "timer") }
                 .tag(Tab.calis)
             SettingsView()
                 .tabItem { Label("Ayarlar", systemImage: "slider.horizontal.3") }
                 .tag(Tab.ayarlar)
         }
-    }
-}
-
-/// Henüz yazılmamış sekmeler için.
-struct ComingSoonView: View {
-    let title: String
-    let text: String
-
-    var body: some View {
-        ContentUnavailableView(title, systemImage: "hammer", description: Text(text))
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Theme.background)
     }
 }

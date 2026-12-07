@@ -5,6 +5,7 @@ import NetmetreCore
 struct HomeView: View {
     @Environment(AppState.self) private var state
     @Query(sort: \Deneme.date) private var all: [Deneme]
+    @Query(sort: \Calisma.date) private var study: [Calisma]
     @State private var isAdding = false
 
     var body: some View {
@@ -20,7 +21,9 @@ struct HomeView: View {
                                    date: { state.upcomingDate(for: exam, now: $0) })
                 }
 
-                TodayCard(studiedMinutes: 0, goalMinutes: state.dailyGoal)
+                let summary = StudySummary(entries: study, subjects: [], now: .now, calendar: .current)
+                TodayCard(studiedMinutes: summary.todaySeconds / 60, goalMinutes: state.dailyGoal,
+                          questions: summary.todayQuestionTotal, streak: summary.streak)
 
                 if let part = state.primaryPart {
                     let list = all.of(exam: state.examID, part: part.id)
@@ -118,6 +121,17 @@ private struct CountdownBlock: View {
 private struct TodayCard: View {
     let studiedMinutes: Int
     let goalMinutes: Int
+    let questions: Int
+    let streak: Int
+
+    private var note: String {
+        var parts: [String] = []
+        if streak >= 2 { parts.append("\(streak) gündür üst üste çalışıyorsun.") }
+        if questions > 0 { parts.append("Bugün \(questions) soru çözdün.") }
+        if studiedMinutes >= goalMinutes { parts.append("Günlük hedefin tamam.") }
+        if parts.isEmpty { return "Her daire 30 dakika. Çalış sekmesinde sayaç başlatınca dolmaya başlar." }
+        return parts.joined(separator: " ")
+    }
 
     var body: some View {
         let slots = max(1, min(16, Int((Double(goalMinutes) / 30).rounded())))
@@ -135,7 +149,7 @@ private struct TodayCard: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Günlük hedefin \(slots) dairesinden \(filled) tanesi dolu")
-            Text("Her daire 30 dakika. Çalış sekmesinde sayaç başlatınca dolmaya başlar.")
+            Text(note)
                 .font(.footnote)
                 .foregroundStyle(Theme.muted)
         }

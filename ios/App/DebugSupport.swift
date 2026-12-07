@@ -5,6 +5,8 @@ import NetmetreCore
 
 /// Yalnızca geliştirme sürümünde: ekran görüntüsü ve deneme için başlangıç argümanları.
 ///   -sekme denemeler     açılışta bu sekmeyi seçer (home, denemeler, calis, ayarlar)
+///   -bildirimSorma YES  bildirim izni sorulmaz (ekran görüntüsü için)
+///   -sayacSifirla YES  açılışta pomodoro ve süreli testi sıfırlar
 ///   -ornekVeri YES       hiç deneme yoksa seçili sınav için örnek denemeler ekler
 enum DebugSupport {
     static var initialTab: String? { UserDefaults.standard.string(forKey: "sekme") }
@@ -28,6 +30,15 @@ enum DebugSupport {
                 let date = Date.now.addingTimeInterval(-Double((count - i) * 7 + partIndex * 2) * 86_400)
                 context.insert(Deneme(examID: exam.id, part: part, title: i == count - 1 ? "Türkiye Geneli 3" : "",
                                       date: date, rule: exam.scoring, scores: scores))
+            }
+        }
+        // Son dört günün çalışması: seri ve haftalık özet dolu görünsün.
+        let subjects = state.parts.flatMap(\.subjects).map(\.name)
+        for day in 0..<4 {
+            for (k, name) in subjects.prefix(4).enumerated() where (day + k) % 3 != 2 {
+                let date = Calendar.current.date(byAdding: .day, value: -day, to: .now)!.addingTimeInterval(-Double(k) * 3600)
+                context.insert(Calisma(date: date, examID: exam.id, subject: name, seconds: (25 + k * 15) * 60, kind: .focus))
+                context.insert(Calisma(date: date, examID: exam.id, subject: name, questions: 10 + k * 5, kind: .counter))
             }
         }
         try? context.save()

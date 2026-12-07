@@ -14,9 +14,9 @@ Hesap yok, sunucu yok, reklam yok. Bütün veriler telefonda ve kullanıcının 
 - [x] Günlük çalışma ve hedef net
 - [x] Net hesabı (YKS/KPSS/DGS/ALES'te 4 yanlış 1 doğruyu, LGS'de 3 yanlış 1 doğruyu götürür, YDS'de götürmez)
 - [x] Deneme ekleme ve düzenleme, toplam ve ders ders net grafikleri, ana sayfada son net, önceki denemeye göre değişim ve en çok düşen ders
-- [ ] Pomodoro (odak ve mola süreleri ayarlanabilir)
-- [ ] Süreli soru çözme: resmî sınav süresine göre soru başına süre önerisi
-- [ ] Soru sayacı ve haftalık rapor
+- [x] Pomodoro: odak ve mola süreleri ayarlanabilir, uygulama kapalıyken de doğru sayar, bitince bildirim gelir
+- [x] Süreli soru çözme: resmî sınav süresine göre önerilen süre, anlık tempo ve sonuçta tempo karşılaştırması
+- [x] Soru sayacı, haftalık ders ders süre ve soru özeti, çalışma serisi
 - [ ] Paylaşılabilir haftalık kart
 - [ ] iCloud yedeği, widget'lar, kilit ekranı ve Dynamic Island sayacı
 

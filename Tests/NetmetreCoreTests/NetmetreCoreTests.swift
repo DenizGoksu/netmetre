@@ -235,3 +235,113 @@ struct AnalysisTests {
         #expect(SubjectStats(subject: "Fizik", attempts: [list[0]])?.recentChange == nil)
     }
 }
+
+@Suite("Çalışma sayacı")
+struct StudyTests {
+    let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+
+    @Test("Duraklatınca süre durur, devam edince kaldığı yerden sürer")
+    func clockPause() {
+        var c = StudyClock(duration: 600)
+        #expect(!c.hasStarted)
+        c.start(at: t0)
+        c.pause(at: t0 + 100)
+        #expect(c.elapsed(at: t0 + 500) == 100)
+        c.start(at: t0 + 500)
+        #expect(c.remaining(at: t0 + 600) == 400)
+        #expect(c.endDate == t0 + 1000)
+        #expect(c.isFinished(at: t0 + 2000) && c.elapsed(at: t0 + 2000) == 600)
+    }
+
+    @Test("Odak bitince mola bittiği andan başlar, mola bitince yeni odak bekler")
+    func pomodoroCycle() {
+        var p = Pomodoro(focusMinutes: 25, restMinutes: 5)
+        p.start(at: t0)
+        #expect(p.advance(at: t0 + 60).isEmpty)
+        let first = p.advance(at: t0 + 25 * 60 + 10)
+        #expect(first == [.init(phase: .focus, seconds: 1500, at: t0 + 1500)])
+        #expect(p.phase == .rest && p.clock.isRunning)
+        #expect(Int(p.clock.remaining(at: t0 + 1510)) == 290)
+
+        // Uygulama uzun süre kapalı kaldıysa mola da biter, odak başlamadan bekler.
+        var q = Pomodoro(focusMinutes: 25, restMinutes: 5)
+        q.start(at: t0)
+        let both = q.advance(at: t0 + 3 * 3600)
+        #expect(both.map(\.phase) == [.focus, .rest])
+        #expect(both.last?.at == t0 + 1800)
+        #expect(q.phase == .focus && !q.clock.hasStarted)
+    }
+
+    @Test("Süre ayarı ve sıfırlama")
+    func pomodoroConfigure() {
+        var p = Pomodoro()
+        p.configure(focus: 50, rest: 10)
+        #expect(p.clock.duration == 3000)
+        p.configure(focus: 500, rest: 0)
+        #expect(p.focusMinutes == 120 && p.restMinutes == 1)
+        p.start(at: t0)
+        p.configure(focus: 30, rest: 5)
+        #expect(p.clock.duration == 7200, "çalışan sayacın süresi değişmez")
+        #expect(p.reset(at: t0 + 600) == 600)
+        #expect(p.clock.duration == 1800 && !p.clock.hasStarted)
+    }
+
+    @Test("Süreli testte beklenen soru ve tempo sonucu")
+    func timedTest() {
+        var t = TimedTest(subject: "Matematik", questions: 40, paceSeconds: 90, minutes: 60)
+        #expect(t.suggestedMinutes == 60)
+        t.start(at: t0)
+        #expect(t.expectedQuestion(at: t0 + 185) == 3)
+        t.finish(at: t0 + 3000)
+        #expect(t.isDone && !t.clock.isRunning)
+        let r = t.result(solved: 40)
+        #expect(r.perQuestion == 75 && r.isOnPace)
+        #expect(t.result(solved: 0).perQuestion == nil)
+        #expect(!t.result(solved: 30).isOnPace, "3000 / 30 = 100 sn, öneri 90")
+    }
+
+    struct Entry: StudyEntry {
+        var date: Date
+        var subject: String
+        var seconds = 0
+        var questions = 0
+    }
+
+    @Test("Bugün, hafta ve seri")
+    func summary() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Europe/Istanbul")!
+        cal.firstWeekday = 2
+        // Perşembe 10 Aralık 2026, 15:00
+        let now = cal.date(from: DateComponents(year: 2026, month: 12, day: 10, hour: 15))!
+        func day(_ d: Int, _ h: Int = 12) -> Date { cal.date(from: DateComponents(year: 2026, month: 12, day: d, hour: h))! }
+        let entries = [
+            Entry(date: day(10, 9), subject: "Matematik", seconds: 1500),
+            Entry(date: day(10, 11), subject: "Matematik", questions: 20),
+            Entry(date: day(9), subject: "Fizik", seconds: 3000, questions: 10),
+            Entry(date: day(8), subject: "Matematik", seconds: 600),
+            Entry(date: day(6), subject: "Fizik", seconds: 900),   // pazar: geçen hafta, seri 7'de koptu
+        ]
+        let s = StudySummary(entries: entries, subjects: ["Türkçe", "Matematik", "Fizik"], now: now, calendar: cal)
+        #expect(s.todaySeconds == 1500)
+        #expect(s.todayQuestions == ["Matematik": 20])
+        #expect(s.weekSeconds == 5100 && s.weekQuestions == 30)
+        #expect(s.week.map(\.subject) == ["Matematik", "Fizik"])
+        #expect(s.streak == 3)
+
+        let tomorrow = cal.date(byAdding: .day, value: 1, to: now)!
+        #expect(StudySummary(entries: entries, subjects: [], now: tomorrow, calendar: cal).streak == 3, "bugün henüz çalışılmadı, seri sürüyor")
+        let later = cal.date(byAdding: .day, value: 2, to: now)!
+        #expect(StudySummary(entries: entries, subjects: [], now: later, calendar: cal).streak == 0)
+    }
+
+    @Test func formats() {
+        #expect(DurationFormat.seconds(72) == "1 dk 12 sn")
+        #expect(DurationFormat.seconds(45) == "45 sn")
+        #expect(DurationFormat.seconds(120) == "2 dk")
+        #expect(DurationFormat.clock(1499.2) == "25:00")
+        #expect(DurationFormat.clock(1499) == "24:59")
+        #expect(DurationFormat.clock(3725) == "1:02:05")
+        #expect(DurationFormat.clock(-3) == "00:00")
+    }
+}
