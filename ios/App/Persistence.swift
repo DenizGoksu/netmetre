@@ -16,6 +16,13 @@ enum Persistence {
         // Örnek veriler kişinin iCloud'una gitmesin; ekran görüntüsü ve deneme için yerel depo.
         let localOnly = UserDefaults.standard.bool(forKey: "ornekVeri") || UserDefaults.standard.bool(forKey: "yerel")
         if UserDefaults.standard.bool(forKey: "icloudSema") { uploadSchemaToDevelopment(schema) }
+        #elseif CLOUDKIT_SCHEMA
+        // Şema derlemesi (tools/testflight.sh --sema): iCloud geliştirme ortamına bağlanır, açılışta şemayı bir kez yükler.
+        let localOnly = false
+        if !UserDefaults.standard.bool(forKey: "semaYuklendi") {
+            uploadSchemaToDevelopment(schema)
+            UserDefaults.standard.set(true, forKey: "semaYuklendi")
+        }
         #else
         let localOnly = false
         #endif
@@ -27,7 +34,7 @@ enum Persistence {
         return try! ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, cloudKitDatabase: .none))
     }
 
-    #if DEBUG
+    #if DEBUG || CLOUDKIT_SCHEMA
     /// -icloudSema YES: veri yapısını iCloud'un geliştirme ortamına yükler (iCloud hesabı açık olmalı).
     /// TestFlight ve App Store canlı ortamı kullanır; şema oraya CloudKit Console'dan "Deploy Schema Changes" ile aktarılır.
     private static func uploadSchemaToDevelopment(_ schema: Schema) {
