@@ -60,6 +60,8 @@ Gerçek cihazda denemek için Xcode'da Signing & Capabilities altından kendi ta
 
 Murat Deniz Demir · muratdenizdemir.dev@gmail.com
 
+Destek sayfası: https://denizgoksu.github.io/netmetre/ · [Gizlilik politikası](https://denizgoksu.github.io/netmetre/gizlilik)
+
 ## Lisans
 
 [GPL-3.0](LICENSE)
