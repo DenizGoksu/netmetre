@@ -15,6 +15,33 @@ enum Theme {
     static let hairline = Color(light: 0xE8EAF0, dark: 0x2C2E35)
     static let border = Color(light: 0xD5D8E1, dark: 0x3A3D46)
     static let disabled = Color(light: 0xE1E3EA, dark: 0x2C2E35)
+    static let good = Color(light: 0x1E7B46, dark: 0x5BD08A)
+    static let bad = Color(light: 0xB42318, dark: 0xFF8A80)
+    /// Grafikte son deneme dışındaki çubuklar.
+    static let barMuted = Color(light: 0xD9DCE5, dark: 0x3A3D46)
+
+    /// Her dersin kendi rengi: nokta, grafik ve halkada tekrar eder. Ekranın geri kalanı sakin kalır.
+    static func subject(_ name: String) -> Color {
+        for (keys, hex) in subjectColors where keys.contains(where: { name.contains($0) }) {
+            return Color(hex: hex)
+        }
+        return ink
+    }
+
+    private static let subjectColors: [([String], UInt32)] = [
+        (["Türkçe", "Edebiyat", "Sözel"], 0xC8243F),
+        (["Matematik", "Sayısal"], 0x2563EB),
+        (["Fizik", "Fen"], 0x7C3AED),
+        (["Kimya"], 0x0F766E),
+        (["Biyoloji"], 0x15803D),
+        (["Tarih", "İnkılap", "Sosyal"], 0xB45309),
+        (["Coğrafya"], 0x0E7490),
+        (["Felsefe"], 0xA21CAF),
+        (["Din"], 0x4D7C0F),
+        (["Vatandaşlık"], 0xBE185D),
+        (["Güncel"], 0x64748B),
+        (["İngilizce", "Yabancı"], 0x4F46E5),
+    ]
 }
 
 extension UIColor {
@@ -27,6 +54,8 @@ extension UIColor {
 }
 
 extension Color {
+    init(hex: UInt32) { self.init(uiColor: UIColor(hex: hex)) }
+
     init(light: UInt32, dark: UInt32) {
         self.init(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) })
     }
@@ -137,5 +166,48 @@ struct RoundButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
+    }
+}
+
+/// Dersin renk noktası.
+struct SubjectDot: View {
+    let subject: String
+    var size: CGFloat = 12
+
+    var body: some View {
+        Circle().fill(Theme.subject(subject)).frame(width: size, height: size).accessibilityHidden(true)
+    }
+}
+
+/// Sayfa başlığı ve sağında isteğe bağlı bir düğme.
+struct ScreenHeader<Trailing: View>: View {
+    let title: String
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        HStack {
+            Text(title).font(.screenTitle).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
+            Spacer()
+            trailing
+        }
+        .padding(.horizontal, 4)
+    }
+}
+
+extension ScreenHeader where Trailing == EmptyView {
+    init(title: String) { self.init(title: title) { EmptyView() } }
+}
+
+/// Fosforlu kalem çizgisi gibi sol kenarlı kısa not.
+struct NoteLine: View {
+    let text: String
+    var color: Color = Theme.pink
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 4).accessibilityHidden(true)
+            Text(text).font(.body).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 4)
     }
 }

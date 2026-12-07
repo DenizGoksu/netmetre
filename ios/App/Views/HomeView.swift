@@ -1,8 +1,11 @@
 import SwiftUI
+import SwiftData
 import NetmetreCore
 
 struct HomeView: View {
     @Environment(AppState.self) private var state
+    @Query(sort: \Deneme.date) private var all: [Deneme]
+    @State private var isAdding = false
 
     var body: some View {
         ScrollView {
@@ -20,7 +23,28 @@ struct HomeView: View {
                 TodayCard(studiedMinutes: 0, goalMinutes: state.dailyGoal)
 
                 if let part = state.primaryPart {
-                    NetCard(partName: part.name, lastNet: nil, target: state.targetNet, maxNet: part.questionCount)
+                    let list = all.of(exam: state.examID, part: part.id)
+                    NetCard(partName: part.name, attempts: list, target: state.targetNet, maxNet: part.questionCount)
+
+                    if !list.isEmpty {
+                        VStack(alignment: .leading, spacing: 12) {
+                            HStack {
+                                Text("\(part.name) gelişimi").font(.headline)
+                                Spacer()
+                                Text("son \(min(6, list.count)) deneme").font(.footnote).foregroundStyle(Theme.muted)
+                            }
+                            NetBars(attempts: list) { $0.totalNet }
+                        }
+                        .foregroundStyle(Theme.ink)
+                        .surface()
+                    }
+
+                    if let text = insightText(Insight.make(from: list)) {
+                        NoteLine(text: text)
+                    }
+
+                    Button("Deneme ekle") { isAdding = true }
+                        .buttonStyle(PrimaryButtonStyle())
                 }
             }
             .padding(.horizontal, 18)
@@ -28,6 +52,20 @@ struct HomeView: View {
             .padding(.bottom, 24)
         }
         .background(Theme.background)
+        .sheet(isPresented: $isAdding) {
+            if let part = state.primaryPart { AddDenemeView(part: part) }
+        }
+    }
+
+    private func insightText(_ insight: Insight) -> String? {
+        switch insight {
+        case let .drop(subject, change):
+            "Son denemede en çok \(subject) düştü (\(NetFormat.string(change)) net). Bu hafta ona biraz daha zaman ayır."
+        case let .weakest(subject, rate):
+            "Hiçbir derste düşüş yok. En düşük başarı oranın \(subject) dersinde: %\(Int((rate * 100).rounded()))."
+        case .none:
+            nil
+        }
     }
 }
 
@@ -108,14 +146,37 @@ private struct TodayCard: View {
 
 private struct NetCard: View {
     let partName: String
-    let lastNet: Double?
+    let attempts: [Deneme]
     let target: Int
     let maxNet: Int
+
+    private var lastNet: Double? { attempts.last?.totalNet }
+    private var change: Double? {
+        guard attempts.count >= 2, let lastNet else { return nil }
+        return lastNet - attempts[attempts.count - 2].totalNet
+    }
+
+    private var note: String {
+        guard let lastNet else { return "İlk denemeni ekleyince netin bu cetvelde ilerler. Hedefin \(target) net." }
+        return lastNet >= Double(target)
+            ? "Hedefine ulaştın. Ayarlar'dan yeni hedef koyabilirsin."
+            : "Sarı bölüm hedefine kalan yol: \(NetFormat.string(Double(target) - lastNet)) net."
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Son \(partName) netin").font(.subheadline.weight(.medium)).foregroundStyle(Theme.muted)
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Son \(partName) netin").font(.subheadline.weight(.medium)).foregroundStyle(Theme.muted)
+                    Spacer()
+                    if let change {
+                        Text("\(NetFormat.signed(change)) önceki denemeye göre")
+                            .font(.footnote.weight(.bold))
+                            .foregroundStyle(change > 0.001 ? Theme.good : change < -0.001 ? Theme.bad : Theme.muted)
+                    } else if lastNet != nil {
+                        Text("İlk denemen").font(.footnote.weight(.bold)).foregroundStyle(Theme.muted)
+                    }
+                }
                 if let lastNet {
                     Text(NetFormat.string(lastNet)).font(.big(56)).foregroundStyle(Theme.ink)
                 } else {
@@ -123,9 +184,7 @@ private struct NetCard: View {
                 }
             }
             NetRuler(current: lastNet, target: Double(target), maxValue: Double(maxNet))
-            Text(lastNet == nil
-                 ? "İlk denemeni ekleyince netin bu cetvelde ilerler. Hedefin \(target) net."
-                 : "Sarı bölüm hedefine kalan yol.")
+            Text(note)
                 .font(.footnote)
                 .foregroundStyle(Theme.muted)
         }
@@ -164,14 +223,13 @@ struct NetRuler: View {
                     .font(.system(size: 11, weight: .heavy))
                     .fixedSize()
                     .position(x: min(max(x(target), 28), w - 28), y: 6)
-                Theme.ink.frame(width: 2, height: 22)
-                    .offset(x: x(target) - 1, y: 11)
-                    .opacity(current == nil ? 1 : 0)
+                Theme.muted.frame(width: 2, height: 20)
+                    .offset(x: x(target) - 1, y: 12)
 
                 if let current {
                     RoundedRectangle(cornerRadius: 2).fill(Theme.ink)
-                        .frame(width: 3, height: 32)
-                        .offset(x: x(current) - 1.5, y: 6)
+                        .frame(width: 3, height: 26)
+                        .offset(x: x(current) - 1.5, y: 12)
                 }
                 Text("0").font(.system(size: 11)).foregroundStyle(Theme.muted)
                     .offset(y: 38)

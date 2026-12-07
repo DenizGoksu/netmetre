@@ -19,13 +19,15 @@ public struct NetRule: Hashable, Sendable {
     }
 }
 
-/// Bir dersin deneme sonucu girişi ve doğrulaması.
-public struct SubjectResult: Hashable, Sendable {
-    public let questions: Int
+/// Bir denemede bir dersin sonucu. Denemeyle birlikte saklanır (Codable).
+public struct SubjectScore: Codable, Hashable, Sendable {
+    public var subject: String
+    public var questions: Int
     public var correct: Int
     public var wrong: Int
 
-    public init(questions: Int, correct: Int = 0, wrong: Int = 0) {
+    public init(subject: String = "", questions: Int, correct: Int = 0, wrong: Int = 0) {
+        self.subject = subject
         self.questions = questions
         self.correct = correct
         self.wrong = wrong

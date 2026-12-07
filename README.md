@@ -13,7 +13,7 @@ Hesap yok, sunucu yok, reklam yok. Bütün veriler telefonda ve kullanıcının 
 - [x] Açık ve koyu mod
 - [x] Günlük çalışma ve hedef net
 - [x] Net hesabı (YKS/KPSS/DGS/ALES'te 4 yanlış 1 doğruyu, LGS'de 3 yanlış 1 doğruyu götürür, YDS'de götürmez)
-- [ ] Deneme ekleme, ders ders net grafikleri
+- [x] Deneme ekleme ve düzenleme, toplam ve ders ders net grafikleri, ana sayfada son net, önceki denemeye göre değişim ve en çok düşen ders
 - [ ] Pomodoro (odak ve mola süreleri ayarlanabilir)
 - [ ] Süreli soru çözme: resmî sınav süresine göre soru başına süre önerisi
 - [ ] Soru sayacı ve haftalık rapor

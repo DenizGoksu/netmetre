@@ -1,8 +1,20 @@
 import SwiftUI
+import SwiftData
 
 @main
 struct NetmetreApp: App {
-    @State private var state = AppState()
+    @State private var state: AppState
+    private let container: ModelContainer
+
+    init() {
+        let state = AppState()
+        // Denemeler cihazda saklanır. iCloud eşitlemesi sonraki sürümde.
+        container = try! ModelContainer(for: Deneme.self, configurations: ModelConfiguration(cloudKitDatabase: .none))
+        _state = State(initialValue: state)
+        #if DEBUG
+        DebugSupport.seedIfRequested(state: state, container: container)
+        #endif
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -18,20 +30,34 @@ struct NetmetreApp: App {
             .animation(.default, value: state.isOnboarded)
             .task { await state.refreshCatalog() }
         }
+        .modelContainer(container)
     }
 }
 
 struct MainTabView: View {
+    enum Tab: String { case home, denemeler, calis, ayarlar }
+    @State private var tab: Tab = {
+        #if DEBUG
+        DebugSupport.initialTab.flatMap(Tab.init(rawValue:)) ?? .home
+        #else
+        .home
+        #endif
+    }()
+
     var body: some View {
-        TabView {
+        TabView(selection: $tab) {
             HomeView()
                 .tabItem { Label("Ana sayfa", systemImage: "house") }
-            ComingSoonView(title: "Denemeler", text: "Deneme ekleme, net grafikleri ve ders ders analiz bir sonraki adımda geliyor.")
+                .tag(Tab.home)
+            DenemelerView()
                 .tabItem { Label("Denemeler", systemImage: "chart.bar") }
+                .tag(Tab.denemeler)
             ComingSoonView(title: "Çalış", text: "Pomodoro, süreli soru çözme ve soru sayacı bir sonraki adımda geliyor.")
                 .tabItem { Label("Çalış", systemImage: "timer") }
+                .tag(Tab.calis)
             SettingsView()
                 .tabItem { Label("Ayarlar", systemImage: "slider.horizontal.3") }
+                .tag(Tab.ayarlar)
         }
     }
 }

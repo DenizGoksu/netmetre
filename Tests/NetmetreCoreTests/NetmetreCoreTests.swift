@@ -15,9 +15,9 @@ struct NetRuleTests {
 
     @Test("Doğru ve yanlış toplamı soru sayısını geçemez")
     func validation() {
-        #expect(SubjectResult(questions: 40, correct: 30, wrong: 10).isValid)
-        #expect(!SubjectResult(questions: 40, correct: 30, wrong: 11).isValid)
-        #expect(SubjectResult(questions: 40, correct: 30, wrong: 5).blank == 5)
+        #expect(SubjectScore(questions: 40, correct: 30, wrong: 10).isValid)
+        #expect(!SubjectScore(questions: 40, correct: 30, wrong: 11).isValid)
+        #expect(SubjectScore(questions: 40, correct: 30, wrong: 5).blank == 5)
     }
 
     @Test("Türkçe biçim", arguments: [
@@ -186,5 +186,52 @@ struct RemoteCatalogTests {
     @Test("Repodaki adres data/exams.json'ı gösteriyor")
     func url() {
         #expect(ExamCatalog.remoteURL.absoluteString.hasSuffix("/main/data/exams.json"))
+    }
+}
+
+@Suite("Deneme analizi")
+struct AnalysisTests {
+    struct Attempt: ScoredAttempt {
+        var date: Date
+        var scores: [SubjectScore]
+        var rule = NetRule(wrongPerCorrect: 4)
+    }
+
+    func attempt(_ day: Int, _ rows: [(String, Int, Int, Int)]) -> Attempt {
+        Attempt(date: Date(timeIntervalSince1970: Double(day) * 86_400),
+                scores: rows.map { SubjectScore(subject: $0.0, questions: $0.1, correct: $0.2, wrong: $0.3) })
+    }
+
+    @Test func totalAndSubjectNet() {
+        let a = attempt(1, [("Türkçe", 40, 30, 8), ("Matematik", 40, 20, 4)])
+        #expect(a.totalNet == 47)
+        #expect(a.net(of: "Matematik") == 19)
+        #expect(a.net(of: "Fizik") == nil)
+    }
+
+    @Test("En çok düşen ders bulunur")
+    func drop() {
+        let list = [attempt(1, [("Türkçe", 40, 30, 0), ("Matematik", 40, 20, 0)]),
+                    attempt(8, [("Türkçe", 40, 32, 0), ("Matematik", 40, 17, 4)])]
+        #expect(Insight.make(from: list) == .drop(subject: "Matematik", change: -4))
+    }
+
+    @Test("Düşüş yoksa en zayıf ders, tek denemede öneri yok")
+    func weakest() {
+        let first = attempt(1, [("Türkçe", 40, 30, 0), ("Matematik", 40, 10, 0)])
+        let second = attempt(8, [("Türkçe", 40, 32, 0), ("Matematik", 40, 12, 0)])
+        #expect(Insight.make(from: [first, second]) == .weakest(subject: "Matematik", rate: 0.3))
+        #expect(Insight.make(from: [first]) == .none)
+        #expect(Insight.make(from: [Attempt]()) == .none)
+    }
+
+    @Test func stats() throws {
+        let list = [10, 12, 9, 15].enumerated().map { i, c in attempt(i, [("Fizik", 14, c, 0)]) }
+        let s = try #require(SubjectStats(subject: "Fizik", attempts: list))
+        #expect(s.last == 15 && s.best == 15 && s.average == 11.5)
+        #expect(s.recentChange == 3, "son net 15 − iki deneme önceki 12")
+        #expect(abs(s.successRate - 15.0 / 14.0) < 0.0001)
+        #expect(SubjectStats(subject: "Kimya", attempts: list) == nil)
+        #expect(SubjectStats(subject: "Fizik", attempts: [list[0]])?.recentChange == nil)
     }
 }
