@@ -2,23 +2,25 @@ import Foundation
 import Observation
 import NetmetreCore
 
-/// Kullanıcının seçimleri ve sınav listesi. Seçimler cihazda (UserDefaults) saklanır; hiçbir yere gönderilmez.
+/// Kullanıcının seçimleri ve sınav listesi. Seçimler cihazda (UserDefaults) saklanır ve iCloud anahtar-değer
+/// deposuyla kullanıcının diğer cihazlarına taşınır: yeni telefonda sınav ve hedefler yeniden sorulmaz.
 @Observable
 @MainActor
 final class AppState {
     /// Paketle gelen ya da internetten indirilmiş daha yeni sınav listesi.
     private(set) var catalog: ExamCatalog
     @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let cloud = NSUbiquitousKeyValueStore.default
 
-    var examID: String? { didSet { defaults.set(examID, forKey: Keys.exam) } }
-    var trackID: String? { didSet { defaults.set(trackID, forKey: Keys.track) } }
+    var examID: String? { didSet { save(examID, Keys.exam) } }
+    var trackID: String? { didSet { save(trackID, Keys.track) } }
     /// Günlük çalışma hedefi, dakika.
-    var dailyGoal: Int { didSet { defaults.set(dailyGoal, forKey: Keys.dailyGoal) } }
+    var dailyGoal: Int { didSet { save(dailyGoal, Keys.dailyGoal) } }
     /// İlk bölümün (ör. TYT) toplam neti için hedef.
-    var targetNet: Int { didSet { defaults.set(targetNet, forKey: Keys.targetNet) } }
-    var isOnboarded: Bool { didSet { defaults.set(isOnboarded, forKey: Keys.onboarded) } }
+    var targetNet: Int { didSet { save(targetNet, Keys.targetNet) } }
+    var isOnboarded: Bool { didSet { save(isOnboarded, Keys.onboarded) } }
     /// Kullanıcının kendi ayarladığı sınav tarihleri: sınav kimliği → 1970'ten beri saniye.
-    private var customDates: [String: Double] { didSet { defaults.set(customDates, forKey: Keys.customDates) } }
+    private var customDates: [String: Double] { didSet { save(customDates, Keys.customDates) } }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -97,6 +99,35 @@ final class AppState {
 
     func adjustDailyGoal(by delta: Int) {
         dailyGoal = min(max(30, dailyGoal + delta), 720)
+    }
+
+    // MARK: iCloud'la taşınan seçimler
+
+    private func save(_ value: Any?, _ key: String) {
+        defaults.set(value, forKey: key)
+        if let value { cloud.set(value, forKey: key) } else { cloud.removeObject(forKey: key) }
+    }
+
+    /// Açılışta çağrılır. Bu telefonda henüz seçim yoksa (yeni telefon ya da yeniden kurulum) iCloud'dakini alır;
+    /// sonra diğer cihazlardaki değişiklikleri dinler.
+    func startCloudSync() {
+        cloud.synchronize()
+        if examID == nil { applyCloudValues() }
+        NotificationCenter.default.addObserver(forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
+                                               object: cloud, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.applyCloudValues() }
+        }
+    }
+
+    private func applyCloudValues() {
+        guard let exam = cloud.string(forKey: Keys.exam), catalog.exam(id: exam) != nil else { return }
+        if examID != exam { examID = exam }
+        let track = cloud.string(forKey: Keys.track)
+        if trackID != track { trackID = track }
+        if let goal = (cloud.object(forKey: Keys.dailyGoal) as? NSNumber)?.intValue, goal != dailyGoal { dailyGoal = goal }
+        if let target = (cloud.object(forKey: Keys.targetNet) as? NSNumber)?.intValue, target != targetNet { targetNet = target }
+        if let dates = cloud.dictionary(forKey: Keys.customDates) as? [String: Double], dates != customDates { customDates = dates }
+        if cloud.bool(forKey: Keys.onboarded), !isOnboarded { isOnboarded = true }
     }
 
     private enum Keys {

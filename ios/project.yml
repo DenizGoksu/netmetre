@@ -42,6 +42,15 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        # iCloud (CloudKit) değişiklikleri sessiz bildirimle gelir.
+        UIBackgroundModes: [remote-notification]
+    entitlements:
+      path: App/Netmetre.entitlements
+      properties:
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.denizgoksu.netmetre]
+        com.apple.developer.icloud-services: [CloudKit]
+        com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
+        aps-environment: development
     settings:
       base:
         TARGETED_DEVICE_FAMILY: "1"  # sadece iPhone (XcodeGen hedefte varsayılan olarak 1,2 yazıyor)

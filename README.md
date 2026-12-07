@@ -18,7 +18,8 @@ Hesap yok, sunucu yok, reklam yok. Bütün veriler telefonda ve kullanıcının 
 - [x] Süreli soru çözme: resmî sınav süresine göre önerilen süre, anlık tempo ve sonuçta tempo karşılaştırması
 - [x] Soru sayacı, haftalık ders ders süre ve soru özeti, çalışma serisi
 - [ ] Paylaşılabilir haftalık kart
-- [ ] iCloud yedeği, widget'lar, kilit ekranı ve Dynamic Island sayacı
+- [x] iCloud yedeği: denemeler, çalışmalar, sınav seçimi ve hedefler kullanıcının kendi iCloud'una (CloudKit özel veritabanı, iCloud anahtar-değer deposu)
+- [ ] Widget'lar, kilit ekranı ve Dynamic Island sayacı
 
 ## Yapı
 

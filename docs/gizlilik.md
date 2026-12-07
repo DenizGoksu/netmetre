@@ -1,12 +1,12 @@
 # Netmetre Gizlilik Politikası
 
-Son güncelleme: 7 Aralık 2026
+Son güncelleme: 7 Aralık 2026 (iCloud yedeği eklendi)
 
 Netmetre, sınava hazırlananlar için ücretsiz bir iPhone uygulamasıdır. Kaynak kodu herkese açıktır: [github.com/DenizGoksu/netmetre](https://github.com/DenizGoksu/netmetre) · [English](privacy)
 
 ## Kısaca
 
-**Netmetre hiçbir kişisel veri toplamaz.** Hesap, reklam, analiz ya da izleme aracı yoktur. Girdiğin her şey telefonunda kalır.
+**Netmetre hiçbir kişisel veri toplamaz.** Hesap, reklam, analiz ya da izleme aracı yoktur. Girdiğin her şey telefonunda ve kendi iCloud hesabında kalır; biz göremeyiz.
 
 ## Telefonunda saklananlar
 
@@ -14,7 +14,13 @@ Netmetre, sınava hazırlananlar için ücretsiz bir iPhone uygulamasıdır. Kay
 - Denemelerin: tarih, isteğe bağlı ad, her dersin doğru ve yanlış sayısı
 - Çalışmaların: pomodoro ve süreli test süreleri, soru sayacı
 
-Bu bilgiler yalnızca telefonunda saklanır, hiçbir sunucuya gönderilmez ve bizim tarafımızdan görülemez. Uygulamayı sildiğinde hepsi silinir.
+Bu bilgiler bizim bir sunucumuza gönderilmez ve bizim tarafımızdan görülemez.
+
+## iCloud yedeği
+
+iPhone'unda iCloud açıksa bu bilgiler Apple'ın iCloud hizmetiyle kendi iCloud hesabının özel alanına yedeklenir ve aynı Apple hesabını kullanan cihazlarına taşınır. Bu alana yalnızca sen erişirsin; geliştirici olarak biz erişemeyiz. Yedek, [Apple'ın gizlilik politikasına](https://www.apple.com/tr/legal/privacy/) tabidir.
+
+Yedeği kapatmak için: iPhone Ayarlar › [adın] › iCloud › iCloud'u Kullanan Uygulamalar › Netmetre. Kapatırsan veriler yalnızca telefonunda kalır ve uygulamayı sildiğinde silinir. iCloud'daki yedeği silmek için aynı yerdeki "Hesap Depolamasını Yönet" bölümünü kullanabilirsin.
 
 ## İnternet bağlantısı
 

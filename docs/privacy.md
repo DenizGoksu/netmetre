@@ -6,7 +6,7 @@ Netmetre is a free iPhone app for students preparing for Turkish national exams 
 
 ## In short
 
-**Netmetre does not collect any personal data.** There are no accounts, ads, analytics or tracking. Everything you enter stays on your phone.
+**Netmetre does not collect any personal data.** There are no accounts, ads, analytics or tracking. Everything you enter stays on your phone and in your own iCloud account; we cannot see it.
 
 ## Stored on your phone
 
@@ -14,7 +14,13 @@ Netmetre is a free iPhone app for students preparing for Turkish national exams 
 - Your practice exams: date, optional name, correct and wrong answers per subject
 - Your study sessions: pomodoro and timed test durations, question counter
 
-This data is stored only on your device. It is never sent to a server and we cannot see it. Deleting the app deletes all of it.
+This data is never sent to a server of ours and we cannot see it.
+
+## iCloud backup
+
+If iCloud is turned on for your iPhone, this data is backed up to the private area of your own iCloud account using Apple's iCloud service and synced to your devices signed in with the same Apple Account. Only you can access it; we as the developer cannot. The backup is subject to [Apple's privacy policy](https://www.apple.com/legal/privacy/).
+
+To turn it off: iPhone Settings › [your name] › iCloud › Apps Using iCloud › Netmetre. Your data then stays only on your phone and is deleted when you delete the app.
 
 ## Network access
 

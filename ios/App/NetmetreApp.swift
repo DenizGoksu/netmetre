@@ -11,9 +11,9 @@ struct NetmetreApp: App {
 
     init() {
         let state = AppState()
-        // Denemeler ve çalışma kayıtları cihazda saklanır. iCloud eşitlemesi sonraki sürümde.
-        let container = try! ModelContainer(for: Deneme.self, Calisma.self, configurations: ModelConfiguration(cloudKitDatabase: .none))
+        let container = Persistence.makeContainer()
         self.container = container
+        state.startCloudSync()
         _state = State(initialValue: state)
         _study = State(initialValue: StudyStore(context: container.mainContext))
         UNUserNotificationCenter.current().delegate = ReminderPresenter.shared

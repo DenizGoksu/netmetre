@@ -3,7 +3,7 @@
 YKS, KPSS, LGS, DGS, ALES ve YDS'ye hazırlananlar için ücretsiz iPhone uygulaması. Sınavına kalan günü gösterir, deneme netlerini hesaplar ve hangi derste ilerlediğini gösterir. Çalışma süreni ve çözdüğün soruları da tutar.
 
 - Hesap açman gerekmez. Reklam ve analiz yok, hiçbir özellik ücretli değil.
-- Denemelerin ve çalışmaların yalnızca telefonunda saklanır.
+- Denemelerin ve çalışmaların telefonunda ve kendi iCloud hesabında saklanır; biz göremeyiz.
 
 ## Neler var
 
@@ -22,7 +22,9 @@ YKS, KPSS, LGS, DGS, ALES ve YDS'ye hazırlananlar için ücretsiz iPhone uygula
 
 **Süreli soru çözmede önerilen süre neye göre?** Sınavda o oturuma verilen süreye ve dersin zorluğuna göre. Örneğin TYT'de 120 soruya 165 dakika verilir. Önerilen süreyi istediğin gibi değiştirebilirsin.
 
-**Telefonumu değiştirirsem verilerim taşınır mı?** Şu an hayır: denemelerin ve çalışmaların yalnızca bu telefonda saklanır. Uygulamayı silersen onlar da silinir.
+**Telefonumu değiştirirsem verilerim taşınır mı?** Evet. iPhone'da iCloud açıksa denemelerin, çalışmaların, sınav seçimin ve hedeflerin kendi iCloud hesabına yedeklenir. Yeni telefonda aynı Apple hesabıyla Netmetre'yi açınca geri gelir. Durumu Ayarlar › Verilerin bölümünde görürsün.
+
+**iCloud yedeğini kapatabilir miyim?** Evet: iPhone Ayarlar › [adın] › iCloud › iCloud'u Kullanan Uygulamalar'dan Netmetre'yi kapat. O zaman verilerin yalnızca bu telefonda kalır; uygulamayı silersen onlar da silinir.
 
 **Pomodoro bitince haber verir mi?** Evet, bildirim izni verdiysen. Bildirimler telefonun kendisinde kurulur, internet gerekmez. Uygulama kapalıyken de süre doğru sayılır.
 

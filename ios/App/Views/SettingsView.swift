@@ -1,4 +1,5 @@
 import SwiftUI
+import CloudKit
 import NetmetreCore
 
 struct SettingsView: View {
@@ -28,11 +29,7 @@ struct SettingsView: View {
                 GoalCards()
 
                 SectionLabel("Verilerin")
-                Text("Verilerin sadece bu telefonda durur. Hiçbir veri toplamıyoruz, hesap açman gerekmez. Uygulama internetten yalnızca herkese açık sınav tarihleri dosyasını indirir. iCloud yedeği sonraki sürümde geliyor.")
-                    .font(.footnote)
-                    .foregroundStyle(Theme.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .surface(padding: 16)
+                BackupCard()
             }
             .padding(.horizontal, 18)
             .padding(.top, 12)
@@ -94,6 +91,74 @@ private struct ExamDateCard: View {
             "\(exam.authority) bu tarihi henüz açıklamadı, önceki takvime göre tahmin. Açıklanınca kendiliğinden güncellenir. \(exam.scoring.explanation)"
         case .custom:
             "Bu tarihi sen ayarladın. Sınav geçince \(exam.authority) takvimine döner. \(exam.scoring.explanation)"
+        }
+    }
+}
+
+/// iCloud yedeğinin durumu. Veriler kullanıcının kendi iCloud'undaki özel alanda durur; biz göremeyiz.
+private struct BackupCard: View {
+    enum Status { case checking, active, noAccount, unavailable }
+    @State private var status: Status = .checking
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Image(systemName: icon)
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(status == .active ? Theme.good : Theme.muted)
+                    .accessibilityHidden(true)
+                Text(title).font(.system(size: 16, weight: .bold))
+            }
+            Text(detail)
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            Text("Hiçbir veri toplamıyoruz, hesap açman gerekmez. Uygulama internetten yalnızca herkese açık sınav tarihleri dosyasını indirir.")
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(Theme.ink)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surface(padding: 16)
+        .accessibilityElement(children: .combine)
+        .task { status = await Self.check() }
+    }
+
+    private var icon: String {
+        switch status {
+        case .active: "checkmark.icloud"
+        case .checking: "icloud"
+        case .noAccount, .unavailable: "icloud.slash"
+        }
+    }
+
+    private var title: String {
+        switch status {
+        case .checking: "iCloud yedeği"
+        case .active: "iCloud'a yedekleniyor"
+        case .noAccount: "Veriler sadece bu telefonda"
+        case .unavailable: "iCloud şu an kullanılamıyor"
+        }
+    }
+
+    private var detail: String {
+        switch status {
+        case .checking, .active:
+            "Denemelerin, çalışmaların ve hedeflerin kendi iCloud hesabına yedeklenir. Yeni telefonda aynı Apple hesabıyla girince geri gelir. Bu verileri biz göremeyiz."
+        case .noAccount:
+            "iPhone'da iCloud'a giriş yapılmamış ya da Netmetre için iCloud kapalı. iPhone Ayarlar'dan açarsan verilerin kendiliğinden yedeklenmeye başlar."
+        case .unavailable:
+            "Verilerin bu telefonda güvende. iCloud yeniden kullanılabilir olunca yedekleme kendiliğinden sürer."
+        }
+    }
+
+    private static func check() async -> Status {
+        guard Persistence.syncsWithICloud else { return .unavailable }
+        switch try? await CKContainer(identifier: Persistence.cloudContainer).accountStatus() {
+        case .available: return .active
+        case .noAccount, .restricted: return .noAccount
+        default: return .unavailable
         }
     }
 }
