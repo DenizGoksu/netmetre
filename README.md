@@ -29,15 +29,20 @@ Tests/NetmetreCoreTests  Çekirdeğin testleri (Swift Testing).
 ios/                     SwiftUI uygulaması. Xcode projesi project.yml'den üretilir.
 tools/sync-data.sh       data/exams.json'ı paketin kaynaklarına kopyalar.
 tools/make-icon.swift    Uygulama ikonunu (açık, koyu, tinted) çizer.
+tools/update_dates.py    Sınav tarihlerini ÖSYM ve MEB takviminden okur (her gün GitHub Actions'ta çalışır).
 ```
 
 Yeni bir sınav eklemek ya da bir tarihi güncellemek için `data/exams.json` düzenlenir, ardından `tools/sync-data.sh` çalıştırılır. Testler iki dosyanın aynı olduğunu da denetler.
 
 ### Sınav tarihleri nasıl güncellenir
 
-Sunucu yok. Uygulama, bu repodaki `data/exams.json` dosyasını en fazla altı saatte bir indirir ve `updated` alanı elindekinden yeniyse onu kullanır. ÖSYM ya da MEB yeni tarihi açıklayınca dosyada tarihi değiştirip `updated`'ı bugüne çekmek ve `main`'e göndermek yeter; uygulamayı yeniden yayınlamak gerekmez. Dosya güncellenmezse sayaç, sınavdan üç gün sonra 52 hafta sonrasındaki aynı güne "tahmini" olarak geçer. Kullanıcı tarihi Ayarlar'dan kendisi de değiştirebilir.
+Kimsenin elle güncellemesi gerekmez:
 
-İndirme sırasında kullanıcıyla ilgili hiçbir bilgi gönderilmez.
+1. GitHub Actions her sabah `tools/update_dates.py`'yi çalıştırır. Betik [ÖSYM sınav takvimini](https://www.osym.gov.tr/Sayfa/SinavTakvimi) (YKS, KPSS, DGS, ALES, YDS) ve MEB'in yıllık sınav uygulama takvimini (LGS) okur. Her sınav için bir sonraki oturumu seçer; ALES ve YDS gibi yılda birkaç kez yapılan sınavlarda sayaç sıradaki oturuma kendiliğinden geçer. Tarih değiştiyse `data/exams.json`'ı günceller ve gönderir.
+2. Uygulama bu dosyayı en fazla altı saatte bir indirir ve `updated` alanı elindekinden yeniyse onu kullanır. Uygulama güncellemesi gerekmez. İndirme sırasında kullanıcıyla ilgili hiçbir bilgi gönderilmez.
+3. Takvim henüz açıklanmadıysa uygulama, sınavdan üç gün sonra 52 hafta sonraki aynı güne "tahmini" olarak geçer. Kullanıcı tarihi Ayarlar'dan kendisi de değiştirebilir.
+
+Okunan tarih hafta içine denk geliyorsa ya da bir kaynak okunamıyorsa dosyaya yazılmaz, görev başarısız olur ve GitHub e-posta atar.
 
 ## Çalıştırma
 

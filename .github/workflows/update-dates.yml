@@ -1,0 +1,55 @@
+# Sınav tarihlerini her gün ÖSYM ve MEB takvimlerinden okur; değiştiyse data/exams.json'ı günceller.
+# Uygulama bu dosyayı internetten indirdiği için yeni tarih, uygulama güncellemesi olmadan telefonlara ulaşır.
+# Bir kaynak okunamazsa görev başarısız olur ve GitHub repo sahibine e-posta atar.
+name: Sınav tarihlerini güncelle
+
+on:
+  schedule:
+    - cron: "17 4 * * *"   # her gün 07:17 (Türkiye)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write   # zamanlanmış görevin kapanmaması için (aşağıdaki son adım)
+
+concurrency:
+  group: update-dates
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: pdftotext kur (MEB takvimi PDF)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+
+      - name: Betiğin testleri
+        run: python3 -m unittest discover -s tools -v
+
+      - name: Tarihleri oku ve güncelle
+        id: update
+        run: python3 tools/update_dates.py
+
+      - name: Değiştiyse gönder
+        if: always() && steps.update.outcome != 'skipped'
+        run: |
+          if git diff --quiet -- data/exams.json; then
+            echo "Değişiklik yok."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/exams.json Sources/NetmetreCore/Resources/exams.json
+          git commit -m "Sınav tarihlerini güncelle (ÖSYM/MEB takvimi)"
+          git push
+
+      # GitHub, 60 gün işlem görmeyen açık repolarda zamanlanmış görevleri kapatır. Görev her çalıştığında
+      # kendini yeniden etkinleştirir; böylece tarih uzun süre değişmese de çalışmaya devam eder.
+      - name: Zamanlanmış görevi açık tut
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/update-dates.yml/enable"

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-07",
+  "updated": "2026-12-07T12:03:28Z",
   "exams": [
     {
       "id": "yks",
@@ -56,7 +56,7 @@
       "fullName": "KPSS Lisans · Genel Yetenek–Genel Kültür",
       "authority": "ÖSYM",
       "date": "2027-09-12T10:15:00+03:00",
-      "dateConfirmed": false,
+      "dateConfirmed": true,
       "wrongPerCorrect": 4,
       "paceNote": "ÖSYM, KPSS GY-GK'da 120 soru için 130 dk veriyor",
       "tracks": [],
@@ -98,7 +98,7 @@
       "fullName": "Dikey Geçiş Sınavı",
       "authority": "ÖSYM",
       "date": "2027-07-18T10:15:00+03:00",
-      "dateConfirmed": false,
+      "dateConfirmed": true,
       "wrongPerCorrect": 4,
       "paceNote": "ÖSYM, DGS'de 100 soru için 150 dk veriyor",
       "tracks": [],

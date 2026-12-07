@@ -147,8 +147,10 @@ struct ExamDateTests {
 
     @Test("Kesinleşmemiş tarih tahmini görünür")
     func unconfirmed() throws {
-        let kpss = try #require(try ExamCatalog.bundled().exam(id: "kpss"))
-        #expect(kpss.upcomingDate(now: kpss.date - day).kind == .estimated)
+        // Paketteki tarihler otomatik kesinleştiği için örnek sınav burada kuruluyor.
+        let json = #"{"version":1,"updated":"x","exams":[{"id":"t","name":"T","fullName":"T","authority":"ÖSYM","date":"2027-09-12T10:15:00+03:00","dateConfirmed":false,"wrongPerCorrect":4,"paceNote":"","tracks":[],"parts":[]}]}"#
+        let exam = try #require(try ExamCatalog.decode(Data(json.utf8)).exam(id: "t"))
+        #expect(exam.upcomingDate(now: exam.date - day).kind == .estimated)
     }
 }
 
