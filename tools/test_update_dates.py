@@ -23,16 +23,26 @@ OSYM = (
     "|YDS |Yabancı Dil Bilgisi Seviye Tespit Sınavı |2027-YDS/1 |Sınav Tarihi:|28.03.2027|"
 )
 
-# MEB 2026 Sınav Uygulama Takvimi PDF'inin pdftotext çıktısından kesit.
-MEB = """16 2025-2026 Eğitim-Öğretim Yılı II. Dönem Ülke Geneli Ortak II. Yazılı
-Sınavlar 2026/3 Yazılı Sınav
-7. Sınıf Matematik 2 Haziran 2026
-17
-Sınavla Öğrenci Alacak Ortaöğretim
- Kurumlarına İlişkin Merkezî Sınav
-(8. Sınıflar) 2026/MS
-Yazılı Sınav 13 Haziran 2026
-18 Açık Öğretim Kurumları III. Dönem"""
+# MEB 2026 Sınav Uygulama Takvimi PDF'inin `pdftotext -layout` çıktısından kesit (GitHub sunucusunda alındı).
+MEB = """     2025-2026 Eğitim-Öğretim Yılı II.                       7. Sınıf Matematik 2 Haziran 2026
+     Dönem Ülke Geneli Ortak II. Yazılı
+16   Sınavlar 2026/3                         Yazılı Sınav    9. Sınıf Türk Dili
+                                                             ve Edebiyatı         3 Haziran 2026
+
+     Sınavla Öğrenci Alacak Ortaöğretim
+17   Kurumlarına İlişkin Merkezî Sınav        Yazılı Sınav                        13 Haziran 2026
+     (8. Sınıflar) 2026/MS
+
+                                               e-Sınav                            Temmuz 2026
+     Açık Öğretim Kurumları III. Dönem
+18   Sınavı 2025-2026 AÖO-AÖL-AÖİHL-
+     MAÖL/3                                  Yazılı Sınav                         18-19 Temmuz 2026
+"""
+
+# Düzen bozulup komşu satırların tarihleri aynı bloğa karışırsa okuma reddedilir.
+MEB_MIXED = """17   Kurumlarına İlişkin Merkezî Sınav   13 Nisan-22 Mayıs 2026
+     (8. Sınıflar) 2026/MS               13 Haziran 2026
+"""
 
 TODAY = dt.date(2026, 12, 7)
 
@@ -52,6 +62,10 @@ class ParseTests(unittest.TestCase):
 
     def test_meb(self):
         self.assertEqual(u.parse_meb_pdf_text(MEB), [dt.datetime(2026, 6, 13, 9, 30, tzinfo=u.TZ)])
+
+    def test_meb_ambiguous_fails(self):
+        with self.assertRaises(u.SourceError):
+            u.parse_meb_pdf_text(MEB_MIXED)
 
     def test_upcoming_picks_next_session(self):
         ales = u.parse_osym(OSYM)["ales"]

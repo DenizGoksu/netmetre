@@ -2,7 +2,7 @@
 """Sınav tarihlerini resmî takvimlerden okuyup data/exams.json'ı günceller.
 
 - ÖSYM (YKS, KPSS, DGS, ALES, YDS): https://www.osym.gov.tr/Sayfa/SinavTakvimi
-- MEB (LGS): ODSGM ana sayfasındaki "YYYY Yılı Sınav Uygulama Takvimi" PDF'i (pdftotext gerekir)
+- MEB (LGS): ODSGM ana sayfasındaki "YYYY Yılı Sınav Uygulama Takvimi" PDF'i (pdftotext -layout gerekir)
 
 Her sınav için bugünden sonraki ilk oturum seçilir; ALES ve YDS gibi yılda birkaç kez yapılan
 sınavlarda sayaç bir sonraki oturuma kendiliğinden geçer. GitHub Actions her gün çalıştırır
@@ -90,12 +90,21 @@ def parse_osym(text: str) -> dict[str, list[dt.datetime]]:
 
 
 def parse_meb_pdf_text(text: str) -> list[dt.datetime]:
-    """MEB sınav uygulama takvimi metninden LGS (Merkezî Sınav) tarihleri."""
+    """MEB sınav uygulama takviminin `pdftotext -layout` çıktısından LGS (Merkezî Sınav) tarihleri.
+
+    -layout tablo satırlarını korur ve satırlar boş satırla ayrılır. Tarih yalnızca Merkezî Sınav'ın
+    kendi bloğundan alınır; blokta tek bir tarih yoksa okuma güvenilmez sayılır.
+    """
     out = []
-    for m in re.finditer(r"Merkez[îi] Sınav.{0,200}?(\d{1,2}) (Haziran|Mayıs|Temmuz) (\d{4})", text, flags=re.S):
-        day, month, year = int(m.group(1)), MONTHS[m.group(2)], int(m.group(3))
+    for block in re.split(r"\n\s*\n", text):
+        if not re.search(r"Merkez[îi] Sınav", block):
+            continue
+        dates = re.findall(r"(\d{1,2}) (%s) (\d{4})" % "|".join(MONTHS), block)
+        if len(dates) != 1:
+            raise SourceError(f"MEB takviminde Merkezî Sınav satırında {len(dates)} tarih var, okuma güvenilmez.")
+        day, month, year = dates[0]
         hh, mm = DEFAULT_TIME["lgs"].split(":")
-        out.append(dt.datetime(year, month, day, int(hh), int(mm), tzinfo=TZ))
+        out.append(dt.datetime(int(year), MONTHS[month], int(day), int(hh), int(mm), tzinfo=TZ))
     return sorted(set(out))
 
 
@@ -113,7 +122,7 @@ def fetch_meb() -> dict[str, list[dt.datetime]]:
         with tempfile.TemporaryDirectory() as tmp:
             pdf = Path(tmp) / "takvim.pdf"
             pdf.write_bytes(fetch(url))
-            text = subprocess.run(["pdftotext", str(pdf), "-"], capture_output=True, text=True, check=True).stdout
+            text = subprocess.run(["pdftotext", "-layout", str(pdf), "-"], capture_output=True, text=True, check=True).stdout
         dates += parse_meb_pdf_text(text)
     if not dates:
         raise SourceError("MEB takviminde Merkezî Sınav (LGS) satırı bulunamadı; PDF yapısı değişmiş olabilir.")
