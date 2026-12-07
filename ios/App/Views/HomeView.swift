@@ -1,0 +1,185 @@
+import SwiftUI
+import NetmetreCore
+
+struct HomeView: View {
+    @Environment(AppState.self) private var state
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(state.examTitle)
+                    .font(.system(size: 20, weight: .heavy))
+                    .foregroundStyle(Theme.ink)
+                    .padding(.horizontal, 4)
+
+                if let exam = state.exam {
+                    CountdownBlock(exam: exam, partName: exam.tracks.isEmpty ? nil : state.primaryPart?.name)
+                }
+
+                TodayCard(studiedMinutes: 0, goalMinutes: state.dailyGoal)
+
+                if let part = state.primaryPart {
+                    NetCard(partName: part.name, lastNet: nil, target: state.targetNet, maxNet: part.questionCount)
+                }
+            }
+            .padding(.horizontal, 18)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
+        }
+        .background(Theme.background)
+    }
+}
+
+/// Sınava kalan gün, fosforlu kalemle vurgulanmış. Dakikada bir yenilenir.
+private struct CountdownBlock: View {
+    let exam: Exam
+    let partName: String?
+
+    var body: some View {
+        TimelineView(.everyMinute) { context in
+            let left = Countdown(from: context.date, to: exam.date)
+            VStack(alignment: .leading, spacing: 6) {
+                if left.isOver {
+                    Text("Sınav günü geldi. Başarılar!")
+                        .font(.big(44))
+                        .foregroundStyle(Theme.ink)
+                } else {
+                    HStack(alignment: .bottom, spacing: 10) {
+                        Text("\(left.days)")
+                            .font(.big(132))
+                            .monospacedDigit()
+                            .foregroundStyle(Theme.ink)
+                            .padding(.horizontal, 6)
+                            .highlighted(from: 0.5, to: 0.82)
+                            .padding(.leading, -6)
+                            .padding(.bottom, -14)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("gün").font(.system(size: 24, weight: .heavy))
+                            Text("\(left.hours) saat").font(.system(size: 17, weight: .semibold)).foregroundStyle(Theme.muted)
+                        }
+                        .foregroundStyle(Theme.ink)
+                        .padding(.bottom, 14)
+                    }
+                }
+                Text((partName.map { "\($0), " } ?? "") + DateText.exam(exam))
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.muted)
+            }
+            .padding(.horizontal, 4)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(left.isOver ? "Sınav günü geldi"
+                                : "\(exam.name) sınavına \(left.days) gün \(left.hours) saat kaldı, \(DateText.exam(exam))")
+        }
+    }
+}
+
+/// Günlük hedef optik form daireleriyle: her daire 30 dakika.
+private struct TodayCard: View {
+    let studiedMinutes: Int
+    let goalMinutes: Int
+
+    var body: some View {
+        let slots = max(1, min(16, Int((Double(goalMinutes) / 30).rounded())))
+        let filled = min(slots, studiedMinutes / 30)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Bugün").font(.headline)
+                Spacer()
+                (Text(DurationFormat.minutes(studiedMinutes)).fontWeight(.heavy).foregroundColor(Theme.ink)
+                 + Text(" / \(DurationFormat.minutes(goalMinutes))").foregroundColor(Theme.muted))
+                    .font(.subheadline)
+            }
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(26), spacing: 7), count: 8), alignment: .leading, spacing: 7) {
+                ForEach(0..<slots, id: \.self) { OptikBubble(filled: $0 < filled) }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Günlük hedefin \(slots) dairesinden \(filled) tanesi dolu")
+            Text("Her daire 30 dakika. Çalış sekmesinde sayaç başlatınca dolmaya başlar.")
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
+        }
+        .foregroundStyle(Theme.ink)
+        .surface()
+    }
+}
+
+private struct NetCard: View {
+    let partName: String
+    let lastNet: Double?
+    let target: Int
+    let maxNet: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Son \(partName) netin").font(.subheadline.weight(.medium)).foregroundStyle(Theme.muted)
+                if let lastNet {
+                    Text(NetFormat.string(lastNet)).font(.big(56)).foregroundStyle(Theme.ink)
+                } else {
+                    Text("Henüz deneme yok").font(.system(size: 22, weight: .heavy)).foregroundStyle(Theme.ink)
+                }
+            }
+            NetRuler(current: lastNet, target: Double(target), maxValue: Double(maxNet))
+            Text(lastNet == nil
+                 ? "İlk denemeni ekleyince netin bu cetvelde ilerler. Hedefin \(target) net."
+                 : "Sarı bölüm hedefine kalan yol.")
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
+        }
+        .surface()
+    }
+}
+
+/// Net cetveli: 0'dan soru sayısına kadar pembe çentikler, hedefe kalan yol sarı.
+struct NetRuler: View {
+    let current: Double?
+    let target: Double
+    let maxValue: Double
+
+    var body: some View {
+        GeometryReader { g in
+            let w = g.size.width
+            let x = { (v: Double) in w * CGFloat(min(max(v / max(maxValue, 1), 0), 1)) }
+            ZStack(alignment: .topLeading) {
+                if let current, current < target {
+                    Theme.highlight
+                        .frame(width: x(target) - x(current), height: 16)
+                        .offset(x: x(current), y: 14)
+                }
+                Canvas { ctx, size in
+                    for i in 0...50 {
+                        let major = i % 5 == 0
+                        let px = size.width * CGFloat(i) / 50
+                        let rect = CGRect(x: min(px, size.width - 1.5), y: 0, width: major ? 1.5 : 1, height: major ? 16 : 8)
+                        ctx.fill(Path(rect), with: .color(Theme.pink.opacity(major ? 1 : 0.35)))
+                    }
+                }
+                .frame(height: 16)
+                .offset(y: 14)
+
+                Text("hedef \(Int(target))")
+                    .font(.system(size: 11, weight: .heavy))
+                    .fixedSize()
+                    .position(x: min(max(x(target), 28), w - 28), y: 6)
+                Theme.ink.frame(width: 2, height: 22)
+                    .offset(x: x(target) - 1, y: 11)
+                    .opacity(current == nil ? 1 : 0)
+
+                if let current {
+                    RoundedRectangle(cornerRadius: 2).fill(Theme.ink)
+                        .frame(width: 3, height: 32)
+                        .offset(x: x(current) - 1.5, y: 6)
+                }
+                Text("0").font(.system(size: 11)).foregroundStyle(Theme.muted)
+                    .offset(y: 38)
+                Text("\(Int(maxValue))").font(.system(size: 11)).foregroundStyle(Theme.muted)
+                    .frame(width: w, alignment: .trailing)
+                    .offset(y: 38)
+            }
+        }
+        .frame(height: 52)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(current.map { "Net cetveli: \(Int(maxValue)) soru üzerinden şu an \(NetFormat.string($0)), hedef \(Int(target))" }
+                            ?? "Net cetveli: hedef \(Int(target)), henüz deneme yok")
+    }
+}

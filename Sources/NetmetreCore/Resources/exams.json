@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "updated": "2026-12-07",
+  "exams": [
+    {
+      "id": "yks",
+      "name": "YKS",
+      "fullName": "Yükseköğretim Kurumları Sınavı",
+      "authority": "ÖSYM",
+      "date": "2027-06-19T10:15:00+03:00",
+      "dateConfirmed": true,
+      "wrongPerCorrect": 4,
+      "paceNote": "ÖSYM, TYT'de 120 soru için 165 dk veriyor",
+      "tracks": [
+        { "id": "say", "name": "Sayısal", "parts": ["tyt", "ayt-say"] },
+        { "id": "ea", "name": "Eşit Ağırlık", "parts": ["tyt", "ayt-ea"] },
+        { "id": "soz", "name": "Sözel", "parts": ["tyt", "ayt-soz"] },
+        { "id": "dil", "name": "Dil", "parts": ["tyt", "ydt"] }
+      ],
+      "parts": [
+        { "id": "tyt", "name": "TYT", "minutes": 165, "subjects": [
+          { "name": "Türkçe", "questions": 40, "paceSeconds": 60 },
+          { "name": "Sosyal Bilimler", "questions": 20, "paceSeconds": 45 },
+          { "name": "Temel Matematik", "questions": 40, "paceSeconds": 90 },
+          { "name": "Fen Bilimleri", "questions": 20, "paceSeconds": 75 }
+        ] },
+        { "id": "ayt-say", "name": "AYT", "minutes": 180, "subjects": [
+          { "name": "Matematik", "questions": 40, "paceSeconds": 120 },
+          { "name": "Fizik", "questions": 14, "paceSeconds": 100 },
+          { "name": "Kimya", "questions": 13, "paceSeconds": 90 },
+          { "name": "Biyoloji", "questions": 13, "paceSeconds": 75 }
+        ] },
+        { "id": "ayt-ea", "name": "AYT", "minutes": 180, "subjects": [
+          { "name": "Matematik", "questions": 40, "paceSeconds": 120 },
+          { "name": "Edebiyat", "questions": 24, "paceSeconds": 70 },
+          { "name": "Tarih-1", "questions": 10, "paceSeconds": 60 },
+          { "name": "Coğrafya-1", "questions": 6, "paceSeconds": 60 }
+        ] },
+        { "id": "ayt-soz", "name": "AYT", "minutes": 180, "subjects": [
+          { "name": "Edebiyat", "questions": 24, "paceSeconds": 70 },
+          { "name": "Tarih-1", "questions": 10, "paceSeconds": 60 },
+          { "name": "Coğrafya-1", "questions": 6, "paceSeconds": 60 },
+          { "name": "Tarih-2", "questions": 11, "paceSeconds": 60 },
+          { "name": "Coğrafya-2", "questions": 11, "paceSeconds": 60 },
+          { "name": "Felsefe Grubu", "questions": 12, "paceSeconds": 60 },
+          { "name": "Din Kültürü", "questions": 6, "paceSeconds": 45 }
+        ] },
+        { "id": "ydt", "name": "YDT", "minutes": 180, "subjects": [
+          { "name": "Yabancı Dil", "questions": 80, "paceSeconds": 120 }
+        ] }
+      ]
+    },
+    {
+      "id": "kpss",
+      "name": "KPSS",
+      "fullName": "KPSS Lisans · Genel Yetenek–Genel Kültür",
+      "authority": "ÖSYM",
+      "date": "2027-09-12T10:15:00+03:00",
+      "dateConfirmed": false,
+      "wrongPerCorrect": 4,
+      "paceNote": "ÖSYM, KPSS GY-GK'da 120 soru için 130 dk veriyor",
+      "tracks": [],
+      "parts": [
+        { "id": "gygk", "name": "GY-GK", "minutes": 130, "subjects": [
+          { "name": "Türkçe", "questions": 30, "paceSeconds": 60 },
+          { "name": "Matematik", "questions": 30, "paceSeconds": 90 },
+          { "name": "Tarih", "questions": 27, "paceSeconds": 45 },
+          { "name": "Coğrafya", "questions": 18, "paceSeconds": 45 },
+          { "name": "Vatandaşlık", "questions": 9, "paceSeconds": 40 },
+          { "name": "Güncel Bilgiler", "questions": 6, "paceSeconds": 30 }
+        ] }
+      ]
+    },
+    {
+      "id": "lgs",
+      "name": "LGS",
+      "fullName": "Liselere Geçiş Sistemi Merkezî Sınavı",
+      "authority": "MEB",
+      "date": "2027-06-13T09:30:00+03:00",
+      "dateConfirmed": true,
+      "wrongPerCorrect": 3,
+      "paceNote": "MEB, LGS'de sözel 50 soru için 75 dk, sayısal 40 soru için 80 dk veriyor",
+      "tracks": [],
+      "parts": [
+        { "id": "lgs", "name": "LGS", "minutes": 155, "subjects": [
+          { "name": "Türkçe", "questions": 20, "paceSeconds": 90 },
+          { "name": "Matematik", "questions": 20, "paceSeconds": 150 },
+          { "name": "Fen Bilimleri", "questions": 20, "paceSeconds": 90 },
+          { "name": "İnkılap Tarihi", "questions": 10, "paceSeconds": 75 },
+          { "name": "Din Kültürü", "questions": 10, "paceSeconds": 60 },
+          { "name": "İngilizce", "questions": 10, "paceSeconds": 75 }
+        ] }
+      ]
+    },
+    {
+      "id": "dgs",
+      "name": "DGS",
+      "fullName": "Dikey Geçiş Sınavı",
+      "authority": "ÖSYM",
+      "date": "2027-07-18T10:15:00+03:00",
+      "dateConfirmed": false,
+      "wrongPerCorrect": 4,
+      "paceNote": "ÖSYM, DGS'de 100 soru için 150 dk veriyor",
+      "tracks": [],
+      "parts": [
+        { "id": "dgs", "name": "DGS", "minutes": 150, "subjects": [
+          { "name": "Sayısal", "questions": 50, "paceSeconds": 110 },
+          { "name": "Sözel", "questions": 50, "paceSeconds": 70 }
+        ] }
+      ]
+    },
+    {
+      "id": "ales",
+      "name": "ALES",
+      "fullName": "Akademik Personel ve Lisansüstü Eğitimi Giriş Sınavı",
+      "authority": "ÖSYM",
+      "date": "2027-04-18T10:15:00+03:00",
+      "dateConfirmed": true,
+      "wrongPerCorrect": 4,
+      "paceNote": "ÖSYM, ALES'te 100 soru için 150 dk veriyor",
+      "tracks": [],
+      "parts": [
+        { "id": "ales", "name": "ALES", "minutes": 150, "subjects": [
+          { "name": "Sayısal", "questions": 50, "paceSeconds": 110 },
+          { "name": "Sözel", "questions": 50, "paceSeconds": 70 }
+        ] }
+      ]
+    },
+    {
+      "id": "yds",
+      "name": "YDS",
+      "fullName": "Yabancı Dil Bilgisi Seviye Tespit Sınavı",
+      "authority": "ÖSYM",
+      "date": "2027-03-28T10:15:00+03:00",
+      "dateConfirmed": true,
+      "wrongPerCorrect": 0,
+      "paceNote": "ÖSYM, YDS'de 80 soru için 180 dk veriyor",
+      "tracks": [],
+      "parts": [
+        { "id": "yds", "name": "YDS", "minutes": 180, "subjects": [
+          { "name": "Yabancı Dil", "questions": 80, "paceSeconds": 120 }
+        ] }
+      ]
+    }
+  ]
+}

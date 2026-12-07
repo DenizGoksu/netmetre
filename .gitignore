@@ -1,0 +1,6 @@
+.DS_Store
+.build/
+.swiftpm/
+# iOS (proje dosyası project.yml'den üretilir)
+ios/build/
+ios/Netmetre.xcodeproj/
