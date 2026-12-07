@@ -115,6 +115,8 @@ def fetch_meb() -> dict[str, list[dt.datetime]]:
             pdf.write_bytes(fetch(url))
             text = subprocess.run(["pdftotext", str(pdf), "-"], capture_output=True, text=True, check=True).stdout
         dates += parse_meb_pdf_text(text)
+    if not dates:
+        raise SourceError("MEB takviminde Merkezî Sınav (LGS) satırı bulunamadı; PDF yapısı değişmiş olabilir.")
     return {"lgs": sorted(set(dates))}
 
 
@@ -173,6 +175,7 @@ def main() -> int:
             errors.append(f"{name}: {e}")
             continue
         for exam_id, dates in found.items():
+            print(f"{name} {exam_id}: " + ", ".join(f"{d:%d.%m.%Y}" for d in dates))
             nxt = upcoming(dates, today)
             if nxt is None:
                 print(f"{exam_id}: {name} takviminde yaklaşan oturum yok, eldeki tarih kalıyor.")
