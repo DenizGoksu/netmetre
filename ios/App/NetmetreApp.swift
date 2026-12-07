@@ -16,6 +16,7 @@ struct NetmetreApp: App {
             .environment(state)
             .tint(Theme.ink)
             .animation(.default, value: state.isOnboarded)
+            .task { await state.refreshCatalog() }
         }
     }
 }

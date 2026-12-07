@@ -2,23 +2,33 @@ import SwiftUI
 
 /// Görsel dil: optik form ve fosforlu kalem. Ekranın çoğu sakin (gri zemin, antrasit yazı);
 /// renk sadece iki yerde: optik form pembesi (daireler, cetvel) ve fosforlu sarı (vurgulanan sayı, hedefe kalan yol).
+/// Her renk açık ve koyu modda ayrı; koyu modda sarı, üstündeki açık renk yazı okunsun diye koyulaşır.
 enum Theme {
-    static let ink = Color(hex: 0x23252B)
-    static let background = Color(hex: 0xF4F5F9)
-    static let muted = Color(hex: 0x5E6270)
-    static let pink = Color(hex: 0xC9295F)
-    static let highlight = Color(hex: 0xFFE066)
-    static let hairline = Color(hex: 0xE8EAF0)
-    static let border = Color(hex: 0xD5D8E1)
-    static let disabled = Color(hex: 0xE1E3EA)
+    static let ink = Color(light: 0x23252B, dark: 0xF2F3F7)
+    /// Antrasit zeminin üstündeki yazı (birincil düğme, seçili hap).
+    static let onInk = Color(light: 0xFFFFFF, dark: 0x16171B)
+    static let background = Color(light: 0xF4F5F9, dark: 0x141519)
+    static let surface = Color(light: 0xFFFFFF, dark: 0x1F2026)
+    static let muted = Color(light: 0x5E6270, dark: 0xA3A7B3)
+    static let pink = Color(light: 0xC9295F, dark: 0xF0628F)
+    static let highlight = Color(light: 0xFFE066, dark: 0x6B5A1E)
+    static let hairline = Color(light: 0xE8EAF0, dark: 0x2C2E35)
+    static let border = Color(light: 0xD5D8E1, dark: 0x3A3D46)
+    static let disabled = Color(light: 0xE1E3EA, dark: 0x2C2E35)
+}
+
+extension UIColor {
+    convenience init(hex: UInt32) {
+        self.init(red: CGFloat((hex >> 16) & 0xFF) / 255,
+                  green: CGFloat((hex >> 8) & 0xFF) / 255,
+                  blue: CGFloat(hex & 0xFF) / 255,
+                  alpha: 1)
+    }
 }
 
 extension Color {
-    init(hex: UInt32) {
-        self.init(.sRGB,
-                  red: Double((hex >> 16) & 0xFF) / 255,
-                  green: Double((hex >> 8) & 0xFF) / 255,
-                  blue: Double(hex & 0xFF) / 255)
+    init(light: UInt32, dark: UInt32) {
+        self.init(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) })
     }
 }
 
@@ -36,7 +46,7 @@ extension View {
     func surface(padding: CGFloat = 18) -> some View {
         self.padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     /// Yazının alt yarısını fosforlu kalemle çizilmiş gibi boyar.
@@ -70,7 +80,7 @@ struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 17, weight: .bold))
-            .foregroundStyle(isEnabled ? .white : Theme.muted)
+            .foregroundStyle(isEnabled ? Theme.onInk : Theme.muted)
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(isEnabled ? Theme.ink : Theme.disabled, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .opacity(configuration.isPressed ? 0.8 : 1)
@@ -83,7 +93,7 @@ struct SecondaryButtonStyle: ButtonStyle {
             .font(.system(size: 17, weight: .bold))
             .foregroundStyle(Theme.ink)
             .frame(maxWidth: .infinity, minHeight: 52)
-            .background(.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.border, lineWidth: 1.5))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
@@ -99,10 +109,10 @@ struct Pill: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(isSelected ? .white : Theme.ink)
+                .foregroundStyle(isSelected ? Theme.onInk : Theme.ink)
                 .padding(.horizontal, 14)
                 .frame(minHeight: 40)
-                .background(isSelected ? Theme.ink : .white, in: Capsule())
+                .background(isSelected ? Theme.ink : Theme.surface, in: Capsule())
                 .overlay(Capsule().strokeBorder(isSelected ? Theme.ink : Theme.border, lineWidth: 1.5))
         }
         .buttonStyle(.plain)

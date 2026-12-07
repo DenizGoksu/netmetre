@@ -20,21 +20,15 @@ struct SettingsView: View {
                 .surface(padding: 16)
 
                 if let exam = state.exam {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(exam.fullName).font(.subheadline.weight(.semibold))
-                        Text("\(exam.scoring.explanation) Tarihi \(exam.authority) takvimine göre: \(DateText.exam(exam)).")
-                            .font(.footnote).foregroundStyle(Theme.muted)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .foregroundStyle(Theme.ink)
-                    .padding(.horizontal, 4)
+                    SectionLabel("Sınav tarihi")
+                    ExamDateCard(exam: exam)
                 }
 
                 SectionLabel("Hedefler")
                 GoalCards()
 
                 SectionLabel("Verilerin")
-                Text("Verilerin sadece bu telefonda durur. Hiçbir veri toplamıyoruz, hesap açman gerekmez. iCloud yedeği sonraki sürümde geliyor.")
+                Text("Verilerin sadece bu telefonda durur. Hiçbir veri toplamıyoruz, hesap açman gerekmez. Uygulama internetten yalnızca herkese açık sınav tarihleri dosyasını indirir. iCloud yedeği sonraki sürümde geliyor.")
                     .font(.footnote)
                     .foregroundStyle(Theme.muted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -59,5 +53,47 @@ private struct SectionLabel: View {
             .padding(.horizontal, 4)
             .padding(.top, 8)
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Geri sayımın tarihi: nereden geldiği ve kullanıcının kendisinin düzeltebilmesi.
+private struct ExamDateCard: View {
+    @Environment(AppState.self) private var state
+    let exam: Exam
+
+    var body: some View {
+        let date = state.upcomingDate(for: exam)
+        VStack(alignment: .leading, spacing: 10) {
+            DatePicker("Tarih ve saat",
+                       selection: Binding(get: { date.date }, set: { state.setCustomDate($0, for: exam) }),
+                       in: Date.now...,
+                       displayedComponents: [.date, .hourAndMinute])
+                .font(.system(size: 15, weight: .semibold))
+                .environment(\.locale, Locale(identifier: "tr_TR"))
+                .environment(\.timeZone, TimeZone(identifier: "Europe/Istanbul")!)
+            Text(explanation(date.kind))
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            if date.kind == .custom {
+                Button("\(exam.authority) tarihine dön") { state.setCustomDate(nil, for: exam) }
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Theme.ink)
+                    .underline()
+            }
+        }
+        .foregroundStyle(Theme.ink)
+        .surface(padding: 16)
+    }
+
+    private func explanation(_ kind: ExamDate.Kind) -> String {
+        switch kind {
+        case .official:
+            "\(exam.authority == "MEB" ? "MEB'in" : "\(exam.authority)'nin") açıkladığı tarih. Takvim değişirse kendiliğinden güncellenir. \(exam.scoring.explanation)"
+        case .estimated:
+            "\(exam.authority) bu tarihi henüz açıklamadı, önceki takvime göre tahmin. Açıklanınca kendiliğinden güncellenir. \(exam.scoring.explanation)"
+        case .custom:
+            "Bu tarihi sen ayarladın. Sınav geçince \(exam.authority) takvimine döner. \(exam.scoring.explanation)"
+        }
     }
 }

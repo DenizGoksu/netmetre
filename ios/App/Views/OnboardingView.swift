@@ -30,12 +30,12 @@ struct OnboardingView: View {
                 VStack(spacing: 0) {
                     ForEach(Array(state.catalog.exams.enumerated()), id: \.element.id) { index, exam in
                         if index > 0 { Theme.hairline.frame(height: 1) }
-                        ExamRow(exam: exam, isSelected: state.examID == exam.id) { state.select(exam: exam) }
+                        ExamRow(exam: exam, date: state.upcomingDate(for: exam), isSelected: state.examID == exam.id) { state.select(exam: exam) }
                     }
                 }
                 .padding(.horizontal, 18)
                 .padding(.vertical, 4)
-                .background(.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
 
                 if let exam = state.exam, !exam.tracks.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
@@ -49,7 +49,7 @@ struct OnboardingView: View {
                 }
             }
             .padding(.horizontal, 22)
-            .padding(.top, 24)
+            .padding(.top, 8)
             .padding(.bottom, 16)
         }
         .safeAreaInset(edge: .bottom) {
@@ -65,7 +65,7 @@ struct OnboardingView: View {
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(state.exam == nil)
 
-                Text("Hesap açman gerekmez. Verilerin sadece bu telefonda durur.")
+                Text("Hesap açman gerekmez. Sınav tarihleri ÖSYM ve MEB takvimine göre kendiliğinden güncellenir.")
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
                     .multilineTextAlignment(.center)
@@ -84,7 +84,7 @@ struct OnboardingView: View {
                 GoalCards()
             }
             .padding(.horizontal, 22)
-            .padding(.top, 24)
+            .padding(.top, 8)
         }
         .safeAreaInset(edge: .bottom) {
             HStack(spacing: 10) {
@@ -120,6 +120,7 @@ private struct StepHeader: View {
 
 private struct ExamRow: View {
     let exam: Exam
+    let date: ExamDate
     let isSelected: Bool
     let action: () -> Void
 
@@ -128,16 +129,16 @@ private struct ExamRow: View {
             HStack(spacing: 14) {
                 Text(exam.name).font(.big(30)).foregroundStyle(Theme.ink)
                     .frame(minWidth: 74, alignment: .leading)
-                Text(DateText.exam(exam)).font(.footnote).foregroundStyle(Theme.muted)
+                Text(DateText.exam(date)).font(.footnote).foregroundStyle(Theme.muted)
                 Spacer(minLength: 8)
                 OptikBubble(filled: isSelected, size: 24)
             }
-            .frame(minHeight: 62)
+            .frame(minHeight: 56)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(exam.name), \(exam.fullName), \(DateText.exam(exam))")
+        .accessibilityLabel("\(exam.name), \(exam.fullName), \(DateText.exam(date))")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

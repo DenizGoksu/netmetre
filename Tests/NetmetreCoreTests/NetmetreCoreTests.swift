@@ -110,3 +110,79 @@ struct CountdownTests {
         #expect(DurationFormat.minutes(120) == "2 sa")
     }
 }
+
+@Suite("Sınav tarihi")
+struct ExamDateTests {
+    let yks = try! ExamCatalog.bundled().exam(id: "yks")!
+    let day: TimeInterval = 86_400
+
+    @Test("Sınavdan önce resmî tarih")
+    func beforeExam() {
+        let d = yks.upcomingDate(now: yks.date - 10 * day)
+        #expect(d.date == yks.date && d.kind == .official)
+    }
+
+    @Test("Sınav günlerinde tarih değişmez")
+    func duringExam() {
+        #expect(yks.upcomingDate(now: yks.date + day).date == yks.date)
+    }
+
+    @Test("Sınav geçince bir sonraki yılın aynı gününe tahmini geçer")
+    func rollsOver() {
+        let d = yks.upcomingDate(now: yks.date + 4 * day)
+        #expect(d.kind == .estimated)
+        #expect(d.date == yks.date + 364 * day)
+        let weekday = { (date: Date) in Calendar(identifier: .gregorian).component(.weekday, from: date) }
+        #expect(weekday(d.date) == weekday(yks.date))
+        // Uygulama iki yıl açılmasa da doğru yıla atlar.
+        #expect(yks.upcomingDate(now: yks.date + 400 * day).date == yks.date + 728 * day)
+    }
+
+    @Test("Kullanıcının tarihi öncelikli, geçince listeye döner")
+    func custom() {
+        let mine = yks.date + 7 * day
+        #expect(yks.upcomingDate(now: yks.date - day, custom: mine) == ExamDate(date: mine, kind: .custom))
+        #expect(yks.upcomingDate(now: mine + 4 * day, custom: mine).kind == .estimated)
+    }
+
+    @Test("Kesinleşmemiş tarih tahmini görünür")
+    func unconfirmed() throws {
+        let kpss = try #require(try ExamCatalog.bundled().exam(id: "kpss"))
+        #expect(kpss.upcomingDate(now: kpss.date - day).kind == .estimated)
+    }
+}
+
+@Suite("Uzaktan güncelleme")
+struct RemoteCatalogTests {
+    func catalog(version: Int = 1, updated: String, ids: [String]) throws -> ExamCatalog {
+        let bundled = try ExamCatalog.bundled()
+        let exams = ids.compactMap(bundled.exam(id:))
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        let data = try encoder.encode(ExamCatalog(version: version, updated: updated, exams: exams))
+        return try ExamCatalog.decode(data)
+    }
+
+    @Test func acceptsNewer() throws {
+        let old = try catalog(updated: "2026-12-07", ids: ["yks", "lgs"])
+        #expect(old.shouldBeReplaced(by: try catalog(updated: "2027-01-15", ids: ["yks", "lgs", "kpss"])))
+    }
+
+    @Test func rejectsOlderOrSame() throws {
+        let old = try catalog(updated: "2026-12-07", ids: ["yks"])
+        #expect(!old.shouldBeReplaced(by: try catalog(updated: "2026-12-07", ids: ["yks"])))
+        #expect(!old.shouldBeReplaced(by: try catalog(updated: "2026-11-01", ids: ["yks"])))
+    }
+
+    @Test("Sınav eksikse ya da biçim farklıysa kullanılmaz")
+    func rejectsIncompatible() throws {
+        let old = try catalog(updated: "2026-12-07", ids: ["yks", "lgs"])
+        #expect(!old.shouldBeReplaced(by: try catalog(updated: "2027-01-15", ids: ["yks"])))
+        #expect(!old.shouldBeReplaced(by: try catalog(version: 2, updated: "2027-01-15", ids: ["yks", "lgs"])))
+    }
+
+    @Test("Repodaki adres data/exams.json'ı gösteriyor")
+    func url() {
+        #expect(ExamCatalog.remoteURL.absoluteString.hasSuffix("/main/data/exams.json"))
+    }
+}

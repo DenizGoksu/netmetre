@@ -13,7 +13,8 @@ struct HomeView: View {
                     .padding(.horizontal, 4)
 
                 if let exam = state.exam {
-                    CountdownBlock(exam: exam, partName: exam.tracks.isEmpty ? nil : state.primaryPart?.name)
+                    CountdownBlock(exam: exam, partName: exam.tracks.isEmpty ? nil : state.primaryPart?.name,
+                                   date: { state.upcomingDate(for: exam, now: $0) })
                 }
 
                 TodayCard(studiedMinutes: 0, goalMinutes: state.dailyGoal)
@@ -34,10 +35,12 @@ struct HomeView: View {
 private struct CountdownBlock: View {
     let exam: Exam
     let partName: String?
+    let date: (Date) -> ExamDate
 
     var body: some View {
         TimelineView(.everyMinute) { context in
-            let left = Countdown(from: context.date, to: exam.date)
+            let target = date(context.date)
+            let left = Countdown(from: context.date, to: target.date)
             VStack(alignment: .leading, spacing: 6) {
                 if left.isOver {
                     Text("Sınav günü geldi. Başarılar!")
@@ -61,14 +64,14 @@ private struct CountdownBlock: View {
                         .padding(.bottom, 14)
                     }
                 }
-                Text((partName.map { "\($0), " } ?? "") + DateText.exam(exam))
+                Text((partName.map { "\($0), " } ?? "") + DateText.exam(target))
                     .font(.subheadline)
                     .foregroundStyle(Theme.muted)
             }
             .padding(.horizontal, 4)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(left.isOver ? "Sınav günü geldi"
-                                : "\(exam.name) sınavına \(left.days) gün \(left.hours) saat kaldı, \(DateText.exam(exam))")
+                                : "\(exam.name) sınavına \(left.days) gün \(left.hours) saat kaldı, \(DateText.exam(target))")
         }
     }
 }

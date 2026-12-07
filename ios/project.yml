@@ -41,7 +41,6 @@ targets:
         LSApplicationCategoryType: public.app-category.education
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        UIUserInterfaceStyle: Light  # koyu mod sonraki turda
         ITSAppUsesNonExemptEncryption: false
     settings:
       base:
