@@ -69,6 +69,7 @@ final class AppState {
         let request = URLRequest(url: ExamCatalog.remoteURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
         guard let (data, response) = try? await URLSession.shared.data(for: request),
               (response as? HTTPURLResponse)?.statusCode == 200,
+              data.count < 512 * 1024,
               let remote = try? ExamCatalog.decode(data) else { return }
         defaults.set(now, forKey: Keys.lastCatalogCheck)
         if catalog.shouldBeReplaced(by: remote), (try? CatalogCache.save(data)) != nil {
@@ -124,9 +125,18 @@ final class AppState {
         if examID != exam { examID = exam }
         let track = cloud.string(forKey: Keys.track)
         if trackID != track { trackID = track }
-        if let goal = (cloud.object(forKey: Keys.dailyGoal) as? NSNumber)?.intValue, goal != dailyGoal { dailyGoal = goal }
-        if let target = (cloud.object(forKey: Keys.targetNet) as? NSNumber)?.intValue, target != targetNet { targetNet = target }
-        if let dates = cloud.dictionary(forKey: Keys.customDates) as? [String: Double], dates != customDates { customDates = dates }
+        // Başka cihazdan (belki başka sürümden) gelen değerler de buradaki sınırlara uyar.
+        if let goal = (cloud.object(forKey: Keys.dailyGoal) as? NSNumber)?.intValue {
+            let clamped = min(max(30, goal), 720)
+            if clamped != dailyGoal { dailyGoal = clamped }
+        }
+        if let target = (cloud.object(forKey: Keys.targetNet) as? NSNumber)?.intValue {
+            let clamped = min(max(0, target), primaryPart?.questionCount ?? 200)
+            if clamped != targetNet { targetNet = clamped }
+        }
+        if let dates = cloud.dictionary(forKey: Keys.customDates) as? [String: Double], dates != customDates {
+            customDates = dates.filter { catalog.exam(id: $0.key) != nil && $0.value > 1_577_836_800 && $0.value < 4_102_444_800 }
+        }
         if cloud.bool(forKey: Keys.onboarded), !isOnboarded { isOnboarded = true }
     }
 

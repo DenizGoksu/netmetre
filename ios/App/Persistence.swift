@@ -10,6 +10,8 @@ enum Persistence {
 
     /// Açılışta iCloud eşitlemesi kurulabildi mi. Ayarlar'daki yedekleme bilgisi buna bakar.
     private(set) static var syncsWithICloud = false
+    /// Veritabanı dosyası hiç açılamadı: uygulama çökmesin diye geçici bellekte çalışıyor, Ayarlar uyarır.
+    private(set) static var storeUnavailable = false
 
     /// Son başarılı iCloud eşitlemesi ve son hata; Ayarlar'daki yedekleme kartında görünür.
     @MainActor static let monitor = SyncMonitor()
@@ -28,7 +30,14 @@ enum Persistence {
             syncsWithICloud = true
             return container
         }
-        return try! ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, cloudKitDatabase: .none))
+        if let container = try? ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, cloudKitDatabase: .none)) {
+            return container
+        }
+        // Dosya açılamıyorsa (bozulma, uyumsuz model) her açılışta çökmek yerine geçici bellekte çalış.
+        // Dosya silinmez; bir sonraki sürüm onu yeniden açmayı dener.
+        NSLog("Netmetre: veritabanı açılamadı, geçici bellek kullanılıyor")
+        storeUnavailable = true
+        return try! ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true))
     }
 
     #if DEBUG

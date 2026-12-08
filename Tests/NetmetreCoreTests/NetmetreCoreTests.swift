@@ -167,7 +167,10 @@ struct RemoteCatalogTests {
 
     @Test func acceptsNewer() throws {
         let old = try catalog(updated: "2026-12-07", ids: ["yks", "lgs"])
-        #expect(old.shouldBeReplaced(by: try catalog(updated: "2027-01-15", ids: ["yks", "lgs", "kpss"])))
+        #expect(old.shouldBeReplaced(by: try catalog(updated: "2027-01-15", ids: ["yks", "lgs", "kpss"]),
+                                     now: Date(timeIntervalSince1970: 1_803_859_200)))
+        #expect(old.shouldBeReplaced(by: try catalog(updated: "2026-12-08T04:17:00Z", ids: ["yks", "lgs"]),
+                                     now: Date(timeIntervalSince1970: 1_796_688_000)))
     }
 
     @Test func rejectsOlderOrSame() throws {
@@ -181,6 +184,69 @@ struct RemoteCatalogTests {
         let old = try catalog(updated: "2026-12-07", ids: ["yks", "lgs"])
         #expect(!old.shouldBeReplaced(by: try catalog(updated: "2027-01-15", ids: ["yks"])))
         #expect(!old.shouldBeReplaced(by: try catalog(version: 2, updated: "2027-01-15", ids: ["yks", "lgs"])))
+    }
+
+    /// Paketteki dosyayı JSON olarak değiştirip çözer: bozuk ya da kötü niyetli bir dosyayı taklit eder.
+    func tampered(_ change: (inout [String: Any]) -> Void) throws -> ExamCatalog {
+        let url = try #require(Bundle.module.url(forResource: "exams", withExtension: "json", subdirectory: nil)
+                               ?? Bundle.allBundles.lazy.compactMap { $0.url(forResource: "exams", withExtension: "json") }.first)
+        var doc = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        doc["updated"] = "2027-01-15"
+        change(&doc)
+        return try ExamCatalog.decode(JSONSerialization.data(withJSONObject: doc))
+    }
+
+    func editFirstExam(_ doc: inout [String: Any], _ change: (inout [String: Any]) -> Void) {
+        var exams = doc["exams"] as! [[String: Any]]
+        change(&exams[0])
+        doc["exams"] = exams
+    }
+
+    var march2027: Date { Date(timeIntervalSince1970: 1_803_859_200) }
+
+    @Test("Bozulmamış güncel dosya kabul edilir")
+    func acceptsUntouched() throws {
+        let old = try catalog(updated: "2026-12-07", ids: ["yks", "lgs"])
+        #expect(old.shouldBeReplaced(by: try tampered { _ in }, now: march2027))
+        #expect(try ExamCatalog.bundled().isSane(now: march2027))
+    }
+
+    @Test("Gelecek tarihli 'updated' sonraki güncellemeleri kilitleyemez")
+    func rejectsFutureUpdated() throws {
+        let old = try catalog(updated: "2026-12-07", ids: ["yks"])
+        #expect(!old.shouldBeReplaced(by: try tampered { $0["updated"] = "9999-12-31" }, now: march2027))
+        #expect(!old.shouldBeReplaced(by: try tampered { $0["updated"] = "yarın" }, now: march2027))
+    }
+
+    @Test("Saçma soru sayısı, süre ya da kural kullanılmaz")
+    func rejectsAbsurdNumbers() throws {
+        let old = try catalog(updated: "2026-12-07", ids: ["yks"])
+        let zeroQuestions = try tampered { editFirstExam(&$0) { exam in
+            var parts = exam["parts"] as! [[String: Any]]
+            var subjects = parts[0]["subjects"] as! [[String: Any]]
+            subjects[0]["questions"] = 0
+            parts[0]["subjects"] = subjects
+            exam["parts"] = parts
+        } }
+        #expect(!old.shouldBeReplaced(by: zeroQuestions, now: march2027))
+        #expect(!old.shouldBeReplaced(by: try tampered { editFirstExam(&$0) { $0["wrongPerCorrect"] = -4 } }, now: march2027))
+        #expect(!old.shouldBeReplaced(by: try tampered { editFirstExam(&$0) { $0["date"] = "2099-06-20T10:15:00+03:00" } }, now: march2027))
+    }
+
+    @Test("Alan olmayan bölümü gösteremez, bilinen bölüm silinemez")
+    func rejectsBrokenStructure() throws {
+        let old = try catalog(updated: "2026-12-07", ids: ["yks"])
+        let danglingTrack = try tampered { editFirstExam(&$0) { exam in
+            var tracks = exam["tracks"] as! [[String: Any]]
+            tracks[0]["parts"] = ["tyt", "yok-boyle-bolum"]
+            exam["tracks"] = tracks
+        } }
+        #expect(!old.shouldBeReplaced(by: danglingTrack, now: march2027))
+        let missingPart = try tampered { editFirstExam(&$0) { exam in
+            exam["parts"] = (exam["parts"] as! [[String: Any]]).filter { $0["id"] as? String != "ydt" }
+            exam["tracks"] = (exam["tracks"] as! [[String: Any]]).filter { $0["id"] as? String != "dil" }
+        } }
+        #expect(!old.shouldBeReplaced(by: missingPart, now: march2027))
     }
 
     @Test("Repodaki adres data/exams.json'ı gösteriyor")

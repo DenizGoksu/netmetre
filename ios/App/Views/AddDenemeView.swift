@@ -62,6 +62,7 @@ struct AddDenemeView: View {
                         TextField("Örn. Türkiye Geneli 3", text: $title)
                             .textInputAutocapitalization(.words)
                             .focused($focused)
+                            .onChange(of: title) { _, new in if new.count > 60 { title = String(new.prefix(60)) } }
                             .padding(.horizontal, 14)
                             .frame(height: 46)
                             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -140,7 +141,7 @@ struct AddDenemeView: View {
     }
 
     private func save() {
-        let cleanTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanTitle = String(title.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
         if let editing {
             editing.title = cleanTitle
             editing.date = date

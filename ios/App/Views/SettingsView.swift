@@ -30,6 +30,9 @@ struct SettingsView: View {
 
                 SectionLabel("Verilerin")
                 BackupCard()
+
+                SectionLabel("Yardım")
+                HelpCard()
             }
             .padding(.horizontal, 18)
             .padding(.top, 12)
@@ -97,7 +100,7 @@ private struct ExamDateCard: View {
 
 /// iCloud yedeğinin durumu. Veriler kullanıcının kendi iCloud'undaki özel alanda durur; biz göremeyiz.
 private struct BackupCard: View {
-    enum Status { case checking, active, noAccount, unavailable }
+    enum Status { case checking, active, noAccount, unavailable, storeUnavailable }
     @State private var status: Status = .checking
     private var monitor: SyncMonitor { Persistence.monitor }
 
@@ -106,7 +109,7 @@ private struct BackupCard: View {
             HStack(spacing: 10) {
                 Image(systemName: icon)
                     .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(status == .active ? Theme.good : Theme.muted)
+                    .foregroundStyle(status == .active ? Theme.good : status == .storeUnavailable ? Theme.bad : Theme.muted)
                     .accessibilityHidden(true)
                 Text(title).font(.system(size: 16, weight: .bold))
             }
@@ -143,6 +146,7 @@ private struct BackupCard: View {
         case .active: "checkmark.icloud"
         case .checking: "icloud"
         case .noAccount, .unavailable: "icloud.slash"
+        case .storeUnavailable: "exclamationmark.triangle"
         }
     }
 
@@ -152,6 +156,7 @@ private struct BackupCard: View {
         case .active: "iCloud'a yedekleniyor"
         case .noAccount: "Veriler sadece bu telefonda"
         case .unavailable: "iCloud şu an kullanılamıyor"
+        case .storeUnavailable: "Kayıtların açılamadı"
         }
     }
 
@@ -163,15 +168,53 @@ private struct BackupCard: View {
             "iPhone'da iCloud'a giriş yapılmamış ya da Netmetre için iCloud kapalı. iPhone Ayarlar'dan açarsan verilerin kendiliğinden yedeklenmeye başlar."
         case .unavailable:
             "Verilerin bu telefonda güvende. iCloud yeniden kullanılabilir olunca yedekleme kendiliğinden sürer."
+        case .storeUnavailable:
+            "Kayıtların silinmedi ama bu açılışta okunamadı; şimdi girdiklerin kaydedilmez. Uygulamayı kapatıp aç ya da App Store'dan güncelle. Sürerse destek sayfasından yaz."
         }
     }
 
     private static func check() async -> Status {
+        if Persistence.storeUnavailable { return .storeUnavailable }
         guard Persistence.syncsWithICloud else { return .unavailable }
         switch try? await CKContainer(identifier: Persistence.cloudContainer).accountStatus() {
         case .available: return .active
         case .noAccount, .restricted: return .noAccount
         default: return .unavailable
+        }
+    }
+}
+
+/// Destek ve gizlilik sayfaları, sürüm. Sorun bildirmek için hesap ya da e-posta gerekmez.
+private struct HelpCard: View {
+    private let version: String = {
+        let info = Bundle.main.infoDictionary
+        return "\(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?"))"
+    }()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            row("Destek ve sık sorulanlar", "https://denizgoksu.github.io/netmetre/")
+            Divider().overlay(Theme.hairline)
+            row("Gizlilik politikası", "https://denizgoksu.github.io/netmetre/gizlilik")
+            Text("Sürüm \(version). Netmetre bağımsız bir uygulamadır; ÖSYM ve MEB ile bağlantısı yoktur.")
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 12)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surface(padding: 16)
+    }
+
+    private func row(_ title: String, _ url: String) -> some View {
+        Link(destination: URL(string: url)!) {
+            HStack {
+                Text(title).font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.ink)
+                Spacer()
+                Image(systemName: "arrow.up.right").font(.footnote.weight(.bold)).foregroundStyle(Theme.muted)
+            }
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
         }
     }
 }

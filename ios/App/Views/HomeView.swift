@@ -21,7 +21,7 @@ struct HomeView: View {
                                    date: { state.upcomingDate(for: exam, now: $0) })
                 }
 
-                let summary = StudySummary(entries: study, subjects: [], now: .now, calendar: .current)
+                let summary = StudySummary(entries: study.filter { $0.examID == state.examID }, subjects: [], now: .now, calendar: .current)
                 TodayCard(studiedMinutes: summary.todaySeconds / 60, goalMinutes: state.dailyGoal,
                           questions: summary.todayQuestionTotal, streak: summary.streak)
 

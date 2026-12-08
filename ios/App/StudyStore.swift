@@ -133,8 +133,10 @@ final class StudyStore {
     func addQuestions(_ n: Int, subject: String, todayTotal: Int, now: Date = .now) {
         let start = Calendar.current.startOfDay(for: now)
         let counter = Calisma.Kind.counter.rawValue
+        let exam = examID
+        // Sınava göre de ayrılır: YKS ve KPSS'nin ikisinde de "Türkçe" var.
         let descriptor = FetchDescriptor<Calisma>(predicate: #Predicate {
-            $0.date >= start && $0.subject == subject && $0.kindRaw == counter
+            $0.date >= start && $0.subject == subject && $0.kindRaw == counter && $0.examID == exam
         })
         let entry = (try? context.fetch(descriptor))?.first ?? {
             let e = Calisma(date: now, examID: examID, subject: subject, kind: .counter)
@@ -144,6 +146,7 @@ final class StudyStore {
         let others = todayTotal - entry.questions
         entry.questions = max(entry.questions + n, -others)
         entry.date = now
+        try? context.save()
     }
 
     // MARK: Zaman

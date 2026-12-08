@@ -19,7 +19,9 @@ struct CalisView: View {
 
     var body: some View {
         @Bindable var store = store
-        let summary = StudySummary(entries: entries, subjects: subjects.map(\.name), now: .now, calendar: .current)
+        // Yalnızca seçili sınavın kayıtları: soru sayacı da günün toplamını sınava göre tutar.
+        let summary = StudySummary(entries: entries.filter { $0.examID == state.examID }, subjects: subjects.map(\.name),
+                                   now: .now, calendar: .current)
         ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
