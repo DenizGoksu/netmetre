@@ -1,0 +1,72 @@
+// Netmetre iCloud (CloudKit) şeması. SwiftData modelleri (ios/App/Models.swift) Core Data üzerinden
+// CloudKit'e şöyle yansır: model → "CD_<Model>" kayıt türü, alan → "CD_<alan>".
+// Core Data'nın kendi alanları: CD_entityName, CD_moveReceipt; büyük metin/veri için "<alan>_ckAsset".
+//
+// Model değişirse bu dosya da değişmeli:
+//   xcrun cktool import-schema --team-id J2Y83JDQS3 --container-id iCloud.com.denizgoksu.netmetre \
+//     --environment development --validate --file tools/cloudkit-schema.ckdb
+// Sonra CloudKit Console > Deploy Schema Changes ile canlıya (Production) aktarılır.
+// Canlıdaki bir alan ya da tür silinemez; yalnızca eklenir.
+
+DEFINE SCHEMA
+
+    RECORD TYPE CD_Calisma (
+        "___createTime"     TIMESTAMP,
+        "___createdBy"      REFERENCE,
+        "___etag"           STRING,
+        "___modTime"        TIMESTAMP,
+        "___modifiedBy"     REFERENCE,
+        "___recordID"       REFERENCE QUERYABLE,
+        CD_date             TIMESTAMP,
+        CD_entityName       STRING,
+        CD_examID           STRING,
+        CD_examID_ckAsset   ASSET,
+        CD_kindRaw          STRING,
+        CD_kindRaw_ckAsset  ASSET,
+        CD_moveReceipt      ASSET,
+        CD_questions        INT64,
+        CD_seconds          INT64,
+        CD_subject          STRING,
+        CD_subject_ckAsset  ASSET,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE CD_Deneme (
+        "___createTime"     TIMESTAMP,
+        "___createdBy"      REFERENCE,
+        "___etag"           STRING,
+        "___modTime"        TIMESTAMP,
+        "___modifiedBy"     REFERENCE,
+        "___recordID"       REFERENCE QUERYABLE,
+        CD_date             TIMESTAMP,
+        CD_entityName       STRING,
+        CD_examID           STRING,
+        CD_examID_ckAsset   ASSET,
+        CD_moveReceipt      ASSET,
+        CD_partID           STRING,
+        CD_partID_ckAsset   ASSET,
+        CD_partName         STRING,
+        CD_partName_ckAsset ASSET,
+        CD_scores           BYTES,
+        CD_scores_ckAsset   ASSET,
+        CD_title            STRING,
+        CD_title_ckAsset    ASSET,
+        CD_wrongPerCorrect  INT64,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE Users (
+        "___createTime"     TIMESTAMP,
+        "___createdBy"      REFERENCE,
+        "___etag"           STRING,
+        "___modTime"        TIMESTAMP,
+        "___modifiedBy"     REFERENCE,
+        "___recordID"       REFERENCE,
+        roles               LIST<INT64>,
+        GRANT WRITE TO "_creator",
+        GRANT READ TO "_world"
+    );

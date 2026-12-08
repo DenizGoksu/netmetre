@@ -7,7 +7,7 @@ import NetmetreCore
 ///   -sekme denemeler     açılışta bu sekmeyi seçer (home, denemeler, calis, ayarlar)
 ///   -bildirimSorma YES  bildirim izni sorulmaz (ekran görüntüsü için)
 ///   -sayacSifirla YES  açılışta pomodoro ve süreli testi sıfırlar
-///   -icloudSema YES    veri yapısını iCloud geliştirme ortamına yükler
+///   -icloudSema YES    veri yapısını iCloud geliştirme ortamına yükler (simülatörde iCloud hesabı gerekir)
 ///   -yerel YES         iCloud'a bağlanmadan yalnızca yerel depo
 ///   -ornekVeri YES       hiç deneme yoksa seçili sınav için örnek denemeler ekler
 enum DebugSupport {

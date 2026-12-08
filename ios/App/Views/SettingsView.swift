@@ -99,6 +99,7 @@ private struct ExamDateCard: View {
 private struct BackupCard: View {
     enum Status { case checking, active, noAccount, unavailable }
     @State private var status: Status = .checking
+    private var monitor: SyncMonitor { Persistence.monitor }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -113,6 +114,18 @@ private struct BackupCard: View {
                 .font(.footnote)
                 .foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
+            if status == .active {
+                if let error = monitor.lastError {
+                    Text("Son yedekleme denemesi olmadı: \(error)")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.bad)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if let last = monitor.lastSuccess {
+                    Text("Son yedekleme: \(last.formatted(.relative(presentation: .named).locale(Locale(identifier: "tr_TR"))))")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.good)
+                }
+            }
             Text("Hiçbir veri toplamıyoruz, hesap açman gerekmez. Uygulama internetten yalnızca herkese açık sınav tarihleri dosyasını indirir.")
                 .font(.footnote)
                 .foregroundStyle(Theme.muted)
