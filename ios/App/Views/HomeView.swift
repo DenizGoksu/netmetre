@@ -171,6 +171,9 @@ private struct NetCard: View {
     }
 
     private var note: String {
+        guard target > 0 else {
+            return lastNet == nil ? "İlk denemeni ekleyince netin bu cetvelde ilerler." : "Ayarlar'dan hedef net koyarsan kalan yolu burada görürsün."
+        }
         guard let lastNet else { return "İlk denemeni ekleyince netin bu cetvelde ilerler. Hedefin \(target) net." }
         return lastNet >= Double(target)
             ? "Hedefine ulaştın. Ayarlar'dan yeni hedef koyabilirsin."
@@ -233,12 +236,14 @@ struct NetRuler: View {
                 .frame(height: 16)
                 .offset(y: 14)
 
-                Text("hedef \(Int(target))")
-                    .font(.system(size: 11, weight: .heavy))
-                    .fixedSize()
-                    .position(x: min(max(x(target), 28), w - 28), y: 6)
-                Theme.muted.frame(width: 2, height: 20)
-                    .offset(x: x(target) - 1, y: 12)
+                if target > 0 {
+                    Text("hedef \(Int(target))")
+                        .font(.system(size: 11, weight: .heavy))
+                        .fixedSize()
+                        .position(x: min(max(x(target), 28), w - 28), y: 6)
+                    Theme.muted.frame(width: 2, height: 20)
+                        .offset(x: x(target) - 1, y: 12)
+                }
 
                 if let current {
                     RoundedRectangle(cornerRadius: 2).fill(Theme.ink)
@@ -254,7 +259,9 @@ struct NetRuler: View {
         }
         .frame(height: 52)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(current.map { "Net cetveli: \(Int(maxValue)) soru üzerinden şu an \(NetFormat.string($0)), hedef \(Int(target))" }
-                            ?? "Net cetveli: hedef \(Int(target)), henüz deneme yok")
+        .accessibilityLabel(current.map { "Net cetveli: \(Int(maxValue)) soru üzerinden şu an \(NetFormat.string($0))" + targetLabel }
+                            ?? "Net cetveli: henüz deneme yok" + targetLabel)
     }
+
+    private var targetLabel: String { target > 0 ? ", hedef \(Int(target))" : "" }
 }
