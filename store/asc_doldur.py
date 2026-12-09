@@ -75,12 +75,18 @@ ok("ücretsiz", api("POST", "/v1/appPriceSchedules", body={"data": {"type": "app
    "included": [{"type": "appPrices", "id": "${fiyat}", "attributes": {"startDate": None},
                  "relationships": {"appPricePoint": {"data": {"type": "appPricePoints", "id": free["id"]}}}}]}))
 
-# Satış bölgesi: yalnızca Türkiye
-ok("yalnızca Türkiye", api("POST", "/v2/appAvailabilities", body={"data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": False},
-    "relationships": {"app": {"data": {"type": "apps", "id": APP}},
-                      "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": "${tr}"}]}}},
-   "included": [{"type": "territoryAvailabilities", "id": "${tr}", "attributes": {"available": True},
-                 "relationships": {"territory": {"data": {"type": "territories", "id": "TUR"}}}}]}), good=(201, 409))
+# Satış bölgesi: yalnızca Türkiye. API her ülkenin listelenmesini ister (yoksa 409 verir ve
+# uygulama onaydan sonra hiçbir ülkede satılmaz: "Removed from App Store"). Kayıt zaten varsa atlanır.
+if api("GET", f"/v1/apps/{APP}/appAvailabilityV2")[0] == 200:
+    print("tamam yalnızca Türkiye (zaten ayarlı)")
+else:
+    terr = [t["id"] for t in one("/v1/territories", limit="200")]
+    ref = lambda i: f"${{t{i}}}"
+    ok("yalnızca Türkiye", api("POST", "/v2/appAvailabilities", body={"data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": False},
+        "relationships": {"app": {"data": {"type": "apps", "id": APP}},
+                          "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": ref(i)} for i in range(len(terr))]}}},
+       "included": [{"type": "territoryAvailabilities", "id": ref(i), "attributes": {"available": t == "TUR"},
+                     "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for i, t in enumerate(terr)]}))
 
 # Ekran görüntüleri (6,9 inç)
 if "--gorseller" in sys.argv:
