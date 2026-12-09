@@ -1,3 +1,15 @@
 title: Netmetre
+app_name: Netmetre
 description: YKS, KPSS, LGS, DGS, ALES ve YDS için ücretsiz sınav takip uygulaması
+description_en: A free exam tracker for Turkish national exams (YKS, KPSS, LGS, DGS, ALES, YDS)
 lang: tr
+store: https://apps.apple.com/tr/app/id6843988809
+repo: DenizGoksu/netmetre
+email: muratdenizdemir.dev@gmail.com
+linkedin: https://www.linkedin.com/in/murat-deniz-demir-693181252
+fonts: https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap
+feedback_tr: "Yanlış görünen bir sınav tarihi, bir hata ya da uygulama için bir fikir: bana yaz. Geri bildirimin Netmetre'yi herkes için daha iyi yapıyor."
+feedback_en: "A wrong exam date, a bug or an idea for the app: write to me. Your feedback makes Netmetre better for everyone."
+defaults:
+  - scope: { path: "" }
+    values: { layout: default }

@@ -28,10 +28,6 @@ YKS, KPSS, LGS, DGS, ALES ve YDS'ye hazırlananlar için ücretsiz iPhone uygula
 
 **Pomodoro bitince haber verir mi?** Evet, bildirim izni verdiysen. Bildirimler telefonun kendisinde kurulur, internet gerekmez. Uygulama kapalıyken de süre doğru sayılır.
 
-## Destek
-
-Soru, öneri ve hata bildirimi: [GitHub Issues](https://github.com/DenizGoksu/netmetre/issues) ya da [muratdenizdemir.dev@gmail.com](mailto:muratdenizdemir.dev@gmail.com)
+## Resmî bilgiler
 
 Netmetre bağımsız bir uygulamadır; ÖSYM ve MEB ile bir bağlantısı yoktur. Kesin sınav bilgileri için [osym.gov.tr](https://www.osym.gov.tr) ve [meb.gov.tr](https://www.meb.gov.tr) adreslerine bak.
-
-[Gizlilik Politikası](gizlilik) · [Privacy Policy (English)](privacy) · [Kaynak kodu](https://github.com/DenizGoksu/netmetre)

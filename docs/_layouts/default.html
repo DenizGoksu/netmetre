@@ -1,0 +1,53 @@
+<!doctype html>
+{%- assign en = false -%}{%- if page.lang == "en" -%}{%- assign en = true -%}{%- endif -%}
+<html lang="{% if en %}en{% else %}tr{% endif %}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if page.title and page.title != site.app_name %}{{ page.title }} · {% endif %}{{ site.app_name }}</title>
+<meta name="description" content="{% if en %}{{ site.description_en }}{% else %}{{ site.description }}{% endif %}">
+<link rel="icon" href="{{ '/assets/icon.svg' | relative_url }}" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="{{ site.fonts }}" rel="stylesheet">
+<link rel="stylesheet" href="{{ '/assets/app.css' | relative_url }}">
+</head>
+<body>
+<header class="bar">
+<div class="wrap bar-in">
+<a class="brand" href="{{ '/' | relative_url }}">{% include icon.svg %}<span>{{ site.app_name }}</span></a>
+<nav class="links">
+<a href="{{ '/' | relative_url }}"{% if page.url == "/" %} aria-current="page"{% endif %}>{% if en %}Support{% else %}Destek{% endif %}</a>
+<a href="{{ '/gizlilik' | relative_url }}"{% if page.url == "/gizlilik" or page.url == "/gizlilik.html" %} aria-current="page"{% endif %}>Gizlilik</a>
+<a href="{{ '/privacy' | relative_url }}"{% if en %} aria-current="page"{% endif %}>Privacy</a>
+<a class="store" href="{{ site.store }}">{% if en %}App Store{% else %}App Store'dan indir{% endif %}</a>
+</nav>
+</div>
+</header>
+
+<main class="wrap">
+<article class="doc">
+{{ content }}
+</article>
+
+<section class="feedback" aria-labelledby="fb">
+<div class="fb-text">
+<h2 id="fb">{% if en %}Feedback, ideas or a problem?{% else %}Görüş, öneri ya da bir sorun mu var?{% endif %}</h2>
+<p>{% if en %}{{ site.feedback_en }}{% else %}{{ site.feedback_tr }}{% endif %}</p>
+</div>
+<div class="fb-acts">
+<a class="primary" href="mailto:{{ site.email }}?subject={{ site.app_name }}%20{% if en %}feedback{% else %}geri%20bildirim{% endif %}">{{ site.email }}</a>
+<div class="two">
+<a href="{{ site.linkedin }}">LinkedIn</a>
+<a href="https://github.com/{{ site.repo }}/issues">GitHub Issues</a>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="wrap foot">
+<span>{% if en %}Made by{% else %}Geliştiren:{% endif %} <a href="https://mdenizdemir.com{% if en %}/en/{% endif %}">Murat Deniz Demir</a></span>
+<span><a href="https://github.com/{{ site.repo }}">{% if en %}Source code{% else %}Kaynak kodu{% endif %}</a> · <a href="{{ '/gizlilik' | relative_url }}">Gizlilik</a> · <a href="{{ '/privacy' | relative_url }}">Privacy</a></span>
+</footer>
+</body>
+</html>

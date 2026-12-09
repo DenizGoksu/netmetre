@@ -1,0 +1,64 @@
+/* Netmetre destek sayfaları: optik form pembesi ve fosforlu kalem sarısı. Koyu moda uyar. */
+:root {
+  --bg: #F4F5F9; --surface: #FFFFFF; --line: #E2E4EC; --fg: #23252B; --muted: #5A5D68;
+  --accent: #C9295F; --accentText: #A81F4D; --accentFg: #FFFFFF; --mark: #FFE066; --markFg: #23252B;
+  --barBg: rgba(244, 245, 249, .88);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121318; --surface: #1B1C22; --line: #2A2C34; --fg: #EEEFF3; --muted: #A6A9B4;
+    --accent: #E0457A; --accentText: #F07AA3; --accentFg: #FFFFFF; --mark: #FFE066; --markFg: #23252B;
+    --barBg: rgba(18, 19, 24, .88);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: Inter, system-ui, -apple-system, sans-serif; font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+a { color: var(--accentText); }
+a:hover { color: var(--accent); }
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 28px; }
+
+.bar { position: sticky; top: 0; z-index: 5; background: var(--barBg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.bar-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 28px; }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--fg); text-decoration: none; font-family: Archivo, sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -.01em; }
+.brand:hover { color: var(--fg); }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; font-size: 15px; font-weight: 500; }
+.links a { color: var(--muted); text-decoration: none; }
+.links a:hover, .links a[aria-current="page"] { color: var(--fg); }
+.links a.store { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 12px; background: var(--accent); color: var(--accentFg); font-weight: 600; }
+.links a.store:hover { color: var(--accentFg); opacity: .9; }
+
+.doc { padding: 56px 0 24px; }
+.doc h1 { margin: 0 0 16px; font-family: Archivo, sans-serif; font-weight: 800; font-size: clamp(36px, 6vw, 56px); line-height: 1.05; letter-spacing: -.025em; }
+.doc h1::after { content: ""; display: block; width: 72px; height: 10px; margin-top: 14px; border-radius: 3px; background: var(--mark); }
+.doc h1 + p { font-size: 20px; color: var(--muted); }
+.doc h2 { margin: 48px 0 14px; padding-top: 28px; border-top: 1px solid var(--line); font-family: Archivo, sans-serif; font-weight: 700; font-size: 28px; line-height: 1.2; }
+.doc p { margin: 0 0 14px; }
+.doc ul, .doc ol { padding-left: 22px; margin: 0 0 16px; }
+.doc li { margin: 6px 0; }
+.doc li::marker { color: var(--accent); }
+.doc strong { font-weight: 600; }
+
+.feedback { margin: 40px 0 48px; padding: 40px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px; }
+.fb-text { flex: 999 1 360px; min-width: 0; }
+.feedback h2 { margin: 0 0 8px; font-family: Archivo, sans-serif; font-weight: 800; font-size: 28px; line-height: 1.15; }
+.feedback p { margin: 0; color: var(--muted); }
+.fb-acts { flex: 1 1 300px; display: flex; flex-direction: column; gap: 10px; }
+.fb-acts a { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-weight: 600; border: 1px solid var(--line); color: var(--fg); flex: 1; white-space: nowrap; font-size: 15px; }
+.fb-acts a:hover { border-color: var(--accent); color: var(--fg); }
+.fb-acts a.primary { background: var(--accent); color: var(--accentFg); border-color: var(--accent); }
+.fb-acts a.primary:hover { color: var(--accentFg); opacity: .9; }
+.two { display: flex; gap: 10px; }
+
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-bottom: 40px; font-size: 14px; color: var(--muted); }
+.foot a { color: var(--muted); }
+.foot a:hover { color: var(--fg); }
+
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .wrap, .bar-in { padding-left: 18px; padding-right: 18px; }
+  .links { gap: 14px; }
+  .feedback { padding: 26px; }
+  .fb-acts a { font-size: 14px; }
+}
